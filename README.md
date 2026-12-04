@@ -2,6 +2,8 @@
 
 **Mobile-first behavior logging with QR student lookup**
 
+[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-4f46e5)](https://jsperry0807-rgb.github.io/offense-tracker/)
+
 This repository contains a product design spec, a clickable phase 0 prototype, and the start of
 the production app. The prototype validates the scan → tap → save loop. The `web/` workspace
 turns that design into a real Next.js app with server-rendered pages, server actions,
@@ -12,6 +14,16 @@ MongoDB-backed persistence, bulk roster import, and Auth.js sign-in.
 > logging, tenant-scoped access, retention rules, and a security review before real student data
 > is allowed.
 
+## Documentation
+
+Full documentation is published with GitHub Pages:
+
+**https://jsperry0807-rgb.github.io/offense-tracker/**
+
+The source lives in [`docs/`](docs/) and is static HTML/CSS/JS. The
+[`pages.yml`](.github/workflows/pages.yml) workflow regenerates the search index and deploys the
+site on pushes to `main`. To preview locally, open `docs/index.html` or run `npx serve docs`.
+
 ---
 
 ## What's here
@@ -19,6 +31,7 @@ MongoDB-backed persistence, bulk roster import, and Auth.js sign-in.
 | File | Purpose |
 |---|---|
 | [`DESIGN.md`](DESIGN.md) | Full product, UX, data, API, security, and delivery spec |
+| [`docs/`](docs/) | Static documentation site published with GitHub Pages |
 | [`web/`](web/) | **Production app** — Next.js 16, TypeScript, Tailwind, MongoDB, Auth.js |
 | [`prototype/index.html`](prototype/index.html) | Runnable phase 0 prototype shell |
 | [`prototype/app.js`](prototype/app.js) | Mock data, routing, scanner, form, reports, settings |
@@ -317,7 +330,8 @@ The `web/` app is a first vertical slice, not a finished release.
   deletion, roster import, scanning, and the first logging flow are implemented.
 - **QR tokens are opaque but not revocable from the UI yet.** Plan token rotation/reprint
   controls before a pilot.
-- **Reports need CSV export and print.** Reports support preset and custom dates.
+- **Reports need CSV export and print.** Reports support preset and custom dates plus
+  copy/paste gradebook summaries grouped by student.
 - **No audit log, retention policy, role management, or tenant restriction.** Add these
   before any pilot involving real students.
 - **Entra ID is wired but not configured.** Follow [`web/AUTH_SETUP.md`](web/AUTH_SETUP.md) and

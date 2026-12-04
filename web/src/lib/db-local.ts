@@ -9,6 +9,7 @@ import type {
   DateWindow,
   Incident,
   ReportData,
+  ReportLogEntry,
   RosterStudent,
   Student,
   Teacher,
@@ -39,6 +40,14 @@ const STUDENT_COLORS = [
   "#84cc16",
 ];
 
+/**
+ * Local development store types.
+ *
+ * These are the JSON-file equivalents of the Mongo documents in `db.ts`. The
+ * public API returns the same `types.ts` shapes; these types only describe what
+ * is persisted on disk, plus the extra bookkeeping fields the local store keeps
+ * (teacher/class membership, lowercased IDs, timestamps).
+ */
 type LocalTeacher = Teacher & { createdAt: string };
 type LocalClassroom = Classroom & { createdAt: string };
 type LocalStudent = Student & {
@@ -61,6 +70,12 @@ type LocalSettings = {
   warnDuplicates: boolean;
 };
 
+/**
+ * Root shape of `web/.data/dev-db.json`.
+ *
+ * Collections are plain arrays. The `version` field leaves room for future
+ * migrations; `normalizeData` currently upgrades older files in place.
+ */
 type LocalData = {
   version: 1;
   teachers: LocalTeacher[];
@@ -71,6 +86,12 @@ type LocalData = {
   settings: LocalSettings[];
 };
 
+/**
+ * Process-wide in-memory cache and write lock for the JSON file.
+ *
+ * `data` is the loaded copy, `loading` deduplicates concurrent first reads, and
+ * `lock` serializes every read/write so mutations never interleave.
+ */
 const globalForLocalDb = globalThis as unknown as {
   __offenseLocalDb?: {
     data: LocalData | null;
@@ -79,6 +100,7 @@ const globalForLocalDb = globalThis as unknown as {
   };
 };
 
+/** Lazily initialize the global cache object. */
 function state() {
   if (!globalForLocalDb.__offenseLocalDb) {
     globalForLocalDb.__offenseLocalDb = {
@@ -90,6 +112,12 @@ function state() {
   return globalForLocalDb.__offenseLocalDb;
 }
 
+/**
+ * Refuse to operate outside development or when `DEV_STORE=mongo`.
+ *
+ * This is a runtime guard in addition to the selection in `store.ts`, so an
+ * accidental direct import can never touch the JSON store in production.
+ */
 function assertLocalStore() {
   if (
     process.env.NODE_ENV !== "development" ||
@@ -99,6 +127,7 @@ function assertLocalStore() {
   }
 }
 
+/** A brand-new empty database, used when the file does not exist yet. */
 function emptyData(): LocalData {
   return {
     version: 1,
@@ -111,6 +140,14 @@ function emptyData(): LocalData {
   };
 }
 
+/**
+ * Defensively normalize a parsed JSON file.
+ *
+ * Missing collections become empty arrays, older records get a `createdAt`,
+ * classes get an explicit `archivedAt`, and students gain
+ * `externalIdLower`/`classIds` if they predate those fields. Invalid top-level
+ * values fall back to an empty database instead of throwing.
+ */
 function normalizeData(raw: unknown): LocalData {
   if (!raw || typeof raw !== "object") return emptyData();
   const record = raw as Partial<LocalData>;
@@ -138,6 +175,7 @@ function normalizeData(raw: unknown): LocalData {
   };
 }
 
+/** Read and normalize the JSON file; a missing file starts an empty database. */
 async function readFromDisk(): Promise<LocalData> {
   try {
     const raw = await readFile(DATA_FILE, "utf8");
@@ -148,6 +186,12 @@ async function readFromDisk(): Promise<LocalData> {
   }
 }
 
+/**
+ * Return the cached database, loading it once from disk.
+ *
+ * Concurrent callers share the in-flight `loading` promise. A failed load is
+ * cleared so the next request can retry.
+ */
 async function load(): Promise<LocalData> {
   assertLocalStore();
   const current = state();
@@ -163,11 +207,18 @@ async function load(): Promise<LocalData> {
   return current.data;
 }
 
+/** Write the full database to disk with stable, human-readable JSON. */
 async function persist(data: LocalData): Promise<void> {
   await mkdir(path.dirname(DATA_FILE), { recursive: true });
   await writeFile(DATA_FILE, `${JSON.stringify(data, null, 2)}\n`, "utf8");
 }
 
+/**
+ * Serialize async work through a single promise chain.
+ *
+ * The chain always continues after a rejection (`then(fn, fn)`), so one failed
+ * operation cannot deadlock later reads or writes.
+ */
 function withLock<T>(fn: () => Promise<T> | T): Promise<T> {
   const current = state();
   const run = current.lock.then(fn, fn);
@@ -178,6 +229,12 @@ function withLock<T>(fn: () => Promise<T> | T): Promise<T> {
   return run;
 }
 
+/**
+ * Run a mutation under the lock, then persist the whole database.
+ *
+ * Mutators may modify `data` in place; the result is returned to the caller
+ * after a successful write.
+ */
 function mutate<T>(fn: (data: LocalData) => T | Promise<T>): Promise<T> {
   return withLock(async () => {
     const data = await load();
@@ -187,20 +244,24 @@ function mutate<T>(fn: (data: LocalData) => T | Promise<T>): Promise<T> {
   });
 }
 
+/** Run a read under the lock so it never observes a partially written store. */
 function read<T>(fn: (data: LocalData) => T): Promise<T> {
   return withLock(async () => fn(await load()));
 }
 
+/** Stable roster sort order: last name, then first name, case-insensitive. */
 function byName(a: { lastName: string; firstName: string }, b: { lastName: string; firstName: string }) {
   const last = a.lastName.localeCompare(b.lastName, "en", { sensitivity: "base" });
   if (last !== 0) return last;
   return a.firstName.localeCompare(b.firstName, "en", { sensitivity: "base" });
 }
 
+/** Generate an opaque QR token with no personal information in it. */
 function newQrToken() {
   return randomUUID().replaceAll("-", "");
 }
 
+/** Project a class record onto the public `Classroom` shape. */
 function toClassroom(doc: LocalClassroom): Classroom {
   return {
     id: doc.id,
@@ -213,6 +274,7 @@ function toClassroom(doc: LocalClassroom): Classroom {
   };
 }
 
+/** Project a student record onto the public `Student` shape. */
 function toStudent(doc: LocalStudent): Student {
   return {
     id: doc.id,
@@ -224,6 +286,7 @@ function toStudent(doc: LocalStudent): Student {
   };
 }
 
+/** Project a behavior record onto the public `Behavior` shape. */
 function toBehavior(doc: LocalBehavior): Behavior {
   return {
     id: doc.id,
@@ -235,6 +298,7 @@ function toBehavior(doc: LocalBehavior): Behavior {
   };
 }
 
+/** Project an incident record onto the public `Incident` shape. */
 function toIncident(doc: LocalIncident): Incident {
   return {
     id: doc.id,
@@ -253,6 +317,7 @@ function toIncident(doc: LocalIncident): Incident {
   };
 }
 
+/** Active classes for a teacher, ordered by creation time then period. */
 function classesFor(data: LocalData, teacherId: string): LocalClassroom[] {
   return data.classes
     .filter((classroom) => classroom.teacherId === teacherId && classroom.archivedAt === null)
@@ -261,12 +326,14 @@ function classesFor(data: LocalData, teacherId: string): LocalClassroom[] {
     );
 }
 
+/** Archived classes for a teacher, most recently archived first. */
 function archivedClassesFor(data: LocalData, teacherId: string): LocalClassroom[] {
   return data.classes
     .filter((classroom) => classroom.teacherId === teacherId && classroom.archivedAt !== null)
     .sort((a, b) => (b.archivedAt ?? "").localeCompare(a.archivedAt ?? ""));
 }
 
+/** Find a class by ID, including archived classes; ownership is enforced here. */
 function classById(data: LocalData, teacherId: string, classId: string) {
   return (
     data.classes.find(
@@ -275,6 +342,10 @@ function classById(data: LocalData, teacherId: string, classId: string) {
   );
 }
 
+/**
+ * If the removed class was selected, move the selection to the first remaining
+ * active class (or clear it).
+ */
 function selectFallbackClass(data: LocalData, teacherId: string, removedClassId: string) {
   const teacher = data.teachers.find((candidate) => candidate.id === teacherId);
   if (teacher?.selectedClassId !== removedClassId) return;
@@ -282,6 +353,10 @@ function selectFallbackClass(data: LocalData, teacherId: string, removedClassId:
   if (teacher) teacher.selectedClassId = next?.id ?? null;
 }
 
+/**
+ * Resolve which active class a student belongs to, preferring the teacher's
+ * selected class. Returns `undefined` when the student has no active class.
+ */
 function studentClass(
   data: LocalData,
   teacherId: string,
@@ -304,6 +379,7 @@ function studentClass(
   return classroom ? toClassroom(classroom) : undefined;
 }
 
+/** Default behavior vocabulary mirrored from the Mongo store's seed data. */
 const BEHAVIOR_SEEDS: Array<{
   key: string;
   label: string;
@@ -322,6 +398,12 @@ const BEHAVIOR_SEEDS: Array<{
   { key: "other", label: "Other", tone: "neutral", icon: "＋" },
 ];
 
+/**
+ * Seed a teacher's default behaviors and settings once.
+ *
+ * Each collection is checked separately so a partially seeded file is repaired
+ * on the next sign-in.
+ */
 function seedTeacher(data: LocalData, teacherId: string) {
   if (!data.behaviors.some((behavior) => behavior.teacherId === teacherId)) {
     data.behaviors.push(
@@ -380,6 +462,12 @@ export async function pingDatabase(): Promise<void> {
   await mutate(() => undefined);
 }
 
+/**
+ * Ensure a teacher record exists and return it with a valid selected class.
+ *
+ * Creates the record and seeds defaults on first sign-in; refreshes the display
+ * name on later sign-ins.
+ */
 export async function ensureTeacher(input: { email: string; name: string }): Promise<Teacher> {
   return mutate((data) => {
     const email = input.email.trim().toLowerCase();
@@ -415,14 +503,17 @@ export async function ensureTeacher(input: { email: string; name: string }): Pro
   });
 }
 
+/** Active classes for a teacher, ordered oldest first then by period. */
 export async function getClasses(teacherId: string): Promise<Classroom[]> {
   return read((data) => classesFor(data, teacherId).map(toClassroom));
 }
 
+/** Archived classes for a teacher, most recently archived first. */
 export async function getArchivedClasses(teacherId: string): Promise<Classroom[]> {
   return read((data) => archivedClassesFor(data, teacherId).map(toClassroom));
 }
 
+/** Look up one active class owned by the teacher. */
 export async function getClass(
   teacherId: string,
   classId: string,
@@ -433,6 +524,10 @@ export async function getClass(
   });
 }
 
+/**
+ * The teacher's selected class, falling back to and persisting their first
+ * active class.
+ */
 export async function getSelectedClass(teacherId: string): Promise<Classroom | undefined> {
   return mutate((data) => {
     const teacher = data.teachers.find((candidate) => candidate.id === teacherId);
@@ -447,6 +542,7 @@ export async function getSelectedClass(teacherId: string): Promise<Classroom | u
   });
 }
 
+/** Persist the selected class after verifying it is active and owned. */
 export async function selectClass(teacherId: string, classId: string): Promise<void> {
   await mutate((data) => {
     const classroom = classById(data, teacherId, classId);
@@ -456,6 +552,10 @@ export async function selectClass(teacherId: string, classId: string): Promise<v
   });
 }
 
+/**
+ * Create a class, assign the next palette color, and select it for the teacher.
+ * A numeric period becomes `Period N`; a blank room becomes `TBD`.
+ */
 export async function createClass(
   teacherId: string,
   input: { name: string; period: string; room: string },
@@ -488,6 +588,7 @@ export async function createClass(
   });
 }
 
+/** Update an active class's name, period, and room, normalizing like create. */
 export async function updateClass(
   teacherId: string,
   classId: string,
@@ -510,6 +611,10 @@ export async function updateClass(
   });
 }
 
+/**
+ * Soft-delete a class by stamping `archivedAt`, preserving its roster and
+ * incidents so it can be restored later.
+ */
 export async function archiveClass(teacherId: string, classId: string): Promise<void> {
   await mutate((data) => {
     const classroom = classById(data, teacherId, classId);
@@ -519,6 +624,7 @@ export async function archiveClass(teacherId: string, classId: string): Promise<
   });
 }
 
+/** Restore an archived class to the active list. */
 export async function restoreClass(teacherId: string, classId: string): Promise<void> {
   await mutate((data) => {
     const classroom = classById(data, teacherId, classId);
@@ -529,6 +635,10 @@ export async function restoreClass(teacherId: string, classId: string): Promise<
   });
 }
 
+/**
+ * Permanently delete a class, remove it from student membership, delete its
+ * incidents, and delete students who belonged only to this class.
+ */
 export async function deleteClass(teacherId: string, classId: string): Promise<void> {
   await mutate((data) => {
     const classroom = classById(data, teacherId, classId);
@@ -564,6 +674,7 @@ export async function deleteClass(teacherId: string, classId: string): Promise<v
   });
 }
 
+/** Student counts keyed by class ID, used by the class switcher. */
 export async function getClassCounts(teacherId: string): Promise<Record<string, number>> {
   return read((data) => {
     const counts: Record<string, number> = {};
@@ -577,6 +688,12 @@ export async function getClassCounts(teacherId: string): Promise<Record<string, 
   });
 }
 
+/**
+ * Roster rows for a class with per-student counts in the date range.
+ *
+ * `lastAt` ignores the range and always reflects the most recent entry. The
+ * default range is the trailing 30 local days.
+ */
 export async function getRoster(
   teacherId: string,
   classId: string,
@@ -624,6 +741,11 @@ export async function getRoster(
   });
 }
 
+/**
+ * Dashboard aggregates for one class: roster size, today's entry and student
+ * counts, positive share, the students logged today, and the five latest
+ * entries of all time.
+ */
 export async function getDashboard(
   teacherId: string,
   classroom: Classroom,
@@ -710,6 +832,7 @@ export async function getDashboard(
   });
 }
 
+/** Active behavior vocabulary, ordered for the entry form. */
 export async function getBehaviors(teacherId: string): Promise<Behavior[]> {
   return read((data) =>
     data.behaviors
@@ -719,6 +842,7 @@ export async function getBehaviors(teacherId: string): Promise<Behavior[]> {
   );
 }
 
+/** Per-teacher form settings with the same defaults as the Mongo store. */
 export async function getSettings(teacherId: string) {
   return read((data) => {
     const settings = data.settings.find((candidate) => candidate.teacherId === teacherId);
@@ -731,6 +855,7 @@ export async function getSettings(teacherId: string) {
   });
 }
 
+/** Whether the student is enrolled in the given class. */
 export async function isStudentInClass(
   teacherId: string,
   classId: string,
@@ -746,6 +871,7 @@ export async function isStudentInClass(
   );
 }
 
+/** Resolve which active class a student belongs to, preferring the selected one. */
 export async function getStudentClass(
   teacherId: string,
   studentId: string,
@@ -753,6 +879,12 @@ export async function getStudentClass(
   return read((data) => studentClass(data, teacherId, studentId));
 }
 
+/**
+ * Save one behavior entry for a student in a class.
+ *
+ * Validates enrollment and requires at least one behavior, then snapshots the
+ * chosen behavior display fields. `occurredAt` defaults to now.
+ */
 export async function createIncident(input: {
   teacherId: string;
   classId: string;
@@ -795,6 +927,13 @@ export async function createIncident(input: {
   });
 }
 
+/**
+ * Import parsed students into a class.
+ *
+ * Invalid rows are skipped, existing IDs join the class instead of duplicating,
+ * and already-enrolled students are skipped. Returns `added`, `enrolled`, and
+ * `skipped` counts.
+ */
 export async function addStudentsBulk(
   teacherId: string,
   classId: string,
@@ -851,6 +990,7 @@ export async function addStudentsBulk(
   });
 }
 
+/** Add a single student by delegating to the bulk importer. */
 export async function addStudent(
   teacherId: string,
   classId: string,
@@ -867,6 +1007,7 @@ export async function addStudent(
   ]);
 }
 
+/** Look up one student owned by the teacher. */
 export async function getStudent(
   teacherId: string,
   studentId: string,
@@ -879,6 +1020,12 @@ export async function getStudent(
   });
 }
 
+/**
+ * Update a student's name and external ID.
+ *
+ * IDs are unique case-insensitively per teacher. Historical incidents keep the
+ * behavior snapshots but follow the student record.
+ */
 export async function updateStudent(
   teacherId: string,
   studentId: string,
@@ -914,6 +1061,10 @@ export async function updateStudent(
   });
 }
 
+/**
+ * Remove a student from one class. If this was their final class, delete the
+ * student record and all of their incidents.
+ */
 export async function removeStudentFromClass(
   teacherId: string,
   classId: string,
@@ -939,6 +1090,10 @@ export async function removeStudentFromClass(
   });
 }
 
+/**
+ * Resolve a scanned QR token or student ID and select the student's class.
+ * Returns `null` when nothing matches.
+ */
 export async function resolveScannedStudent(
   teacherId: string,
   rawCode: string,
@@ -967,6 +1122,7 @@ export async function resolveScannedStudent(
   });
 }
 
+/** The ten most recent entries for a student in a class, newest first. */
 export async function getStudentHistory(
   teacherId: string,
   classId: string,
@@ -986,6 +1142,14 @@ export async function getStudentHistory(
   );
 }
 
+/**
+ * Aggregated report data for one class and inclusive date window.
+ *
+ * Behavior totals and per-student counts are built in one pass, then sorted by
+ * count with a name/label tiebreaker, matching the Mongo implementation. The
+ * `log` is a chronological copy of matching entries so the UI can build
+ * gradebook-ready text.
+ */
 export async function getReport(
   teacherId: string,
   classId: string,
@@ -1042,6 +1206,25 @@ export async function getReport(
         .map((student) => [student.id, student]),
     );
 
+    const log = incidents
+      .flatMap<ReportLogEntry>((incident) => {
+        const student = studentById.get(incident.studentId);
+        if (!student) return [];
+        const mapped = toIncident(incident);
+        return [
+          {
+            id: mapped.id,
+            student: toStudent(student),
+            occurredAt: mapped.occurredAt,
+            note: mapped.note,
+            behaviors: mapped.behaviors,
+          },
+        ];
+      })
+      .sort(
+        (a, b) => new Date(a.occurredAt).getTime() - new Date(b.occurredAt).getTime(),
+      );
+
     const behaviorList = [...behaviorRows.values()]
       .map((row) => ({
         label: row.label,
@@ -1071,10 +1254,12 @@ export async function getReport(
       positiveShare: total ? Math.round((positive / total) * 100) : 0,
       behaviors: behaviorList,
       studentRows: studentList,
+      log,
     };
   });
 }
 
+/** Simple account totals shown on the Settings page. */
 export async function getStats(teacherId: string) {
   return read((data) => ({
     classes: data.classes.filter(

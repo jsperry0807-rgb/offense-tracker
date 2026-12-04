@@ -8,7 +8,9 @@
     "check": "node --check prototype/app.js",
     "dev": "npm --prefix web run dev",
     "web:build": "npm --prefix web run build",
-    "web:lint": "npm --prefix web run lint"
+    "web:lint": "npm --prefix web run lint",
+    "docs:search": "node scripts/build-docs-search.mjs",
+    "docs:check": "node scripts/check-docs.mjs"
   },
   "engines": {
     "node": ">=24"

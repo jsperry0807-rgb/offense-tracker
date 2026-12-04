@@ -4,10 +4,12 @@ import { redirect } from "next/navigation";
 import { createClassAction } from "@/app/actions";
 import { getCurrentTeacher } from "@/lib/session";
 
+/** Page metadata for the class-creation screen. */
 export const metadata = {
   title: "Add a class",
 };
 
+/** New-class form. A `?error` flag from the action shows a validation message. */
 export default async function NewClassPage({
   searchParams,
 }: {

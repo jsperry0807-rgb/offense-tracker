@@ -12,6 +12,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/** Site-wide metadata applied to every route (titles use the template below). */
 export const metadata: Metadata = {
   title: {
     default: "Offense Tracker",
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
   applicationName: "Offense Tracker",
 };
 
+/** Mobile viewport settings, including safe-area handling for the bottom nav. */
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -31,6 +33,7 @@ export const viewport: Viewport = {
   ],
 };
 
+/** Root document shell with the Geist font variables and global styles. */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>

@@ -776,7 +776,8 @@ Implemented:
   roster search, and behavior entry
 - Roster editing, including student name/ID changes and removal from a class
 - Camera scanning (ZXing) plus manual-code fallback, with cross-class resolution
-- Opaque per-student QR tokens and a printable two-column QR card sheet
+- Opaque per-student QR tokens and a printable two-column QR card sheet, plus a
+  single-student card print view
 - Bulk roster import with preview, validation, transactions, duplicate skipping, and
   existing-student enrollment
 - Dated reports (presets plus custom ranges) with class filtering and expandable

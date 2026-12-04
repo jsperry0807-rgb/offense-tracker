@@ -1,3 +1,9 @@
+/**
+ * Verify the MongoDB connection and list collection sizes.
+ *
+ * Run with `npm run db:check`. Loads `web/.env.local` when present and exits
+ * non-zero if `MONGODB_URI` is missing or the connection fails.
+ */
 import { existsSync } from "node:fs";
 import { MongoClient } from "mongodb";
 

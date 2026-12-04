@@ -2,6 +2,9 @@
 
 Next.js 16 app for the teacher behavior workflow.
 
+Full documentation (architecture, data model, security, setup, deployment):
+**https://jsperry0807-rgb.github.io/offense-tracker/** — source in [`../docs/`](../docs/).
+
 ## Status
 
 First vertical slice. It is not ready for real student data.
@@ -16,10 +19,11 @@ Implemented:
 - Student behavior form with multi-select Positive / Concern / Other, notes, severity support,
   and server-side validation
 - Camera scanning (ZXing) with manual code fallback and cross-class class switching
-- Opaque QR tokens and a printable two-column QR card sheet
+- Opaque QR tokens and printable two-column QR card sheets, plus a single-student card print view
 - Bulk roster import with client-side preview and server-side validation
 - Reports with preset and custom date ranges, class filtering, expandable behavior
-  breakdowns that name the students involved, and per-student counts
+  breakdowns that name the students involved, per-student counts, and copy/paste
+  gradebook summaries grouped by student
 - Settings/account and sign out
 - MongoDB persistence with default behaviors and empty rosters/entries
 
@@ -203,6 +207,7 @@ npm run build
 | `/roster` | Class roster |
 | `/roster/add` | Bulk/single-line roster import |
 | `/roster/print` | Printable opaque QR cards |
+| `/student/[id]/print` | Printable QR card for one student |
 | `/s/[token]` | Short QR link; opens the student after sign-in |
 | `/classes/new` | Create a class |
 | `/classes/[id]/edit` | Edit, archive, or delete a class |

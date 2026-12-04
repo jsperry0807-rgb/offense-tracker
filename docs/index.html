@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offense Tracker Documentation</title>
+  <meta name="description" content="Architecture, data model, security, setup, and deployment documentation for the Offense Tracker behavior logging app.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-mark">OT</span>
+          <span><strong>Offense Tracker</strong><small>Documentation</small></span>
+        </a>
+        <button class="search-trigger" type="button" data-open-search>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          Search docs
+          <kbd>Ctrl K</kbd>
+        </button>
+        <nav class="nav" aria-label="Documentation">
+          <p class="nav-label">Getting started</p>
+          <a href="index.html"><span class="nav-dot"></span>Overview</a>
+          <a href="architecture.html"><span class="nav-dot"></span>Architecture</a>
+          <a href="development.html"><span class="nav-dot"></span>Local development</a>
+          <p class="nav-label">Product</p>
+          <a href="application.html"><span class="nav-dot"></span>Routes &amp; flows</a>
+          <a href="data-model.html"><span class="nav-dot"></span>Data model</a>
+          <a href="server-actions.html"><span class="nav-dot"></span>Server actions</a>
+          <a href="modules.html"><span class="nav-dot"></span>Library &amp; components</a>
+          <p class="nav-label">Operations</p>
+          <a href="security.html"><span class="nav-dot"></span>Security</a>
+          <a href="deployment.html"><span class="nav-dot"></span>Deployment</a>
+          <a href="prototype.html"><span class="nav-dot"></span>Prototype</a>
+          <a href="roadmap.html"><span class="nav-dot"></span>Roadmap</a>
+        </nav>
+        <div class="sidebar-footer">
+          <a href="https://github.com/jsperry0807-rgb/offense-tracker">↗ GitHub repository</a>
+          <p>Living documentation · updated December 2026</p>
+        </div>
+      </div>
+    </aside>
+    <div class="overlay" data-close-nav></div>
+    <main class="main" id="main">
+      <header class="topbar">
+        <button class="icon-button nav-toggle" type="button" data-toggle-nav aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a> / Overview</div>
+        <div class="topbar-actions">
+          <button class="search-trigger" type="button" data-open-search>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            Search
+            <kbd>Ctrl K</kbd>
+          </button>
+          <button class="icon-button" type="button" data-toggle-theme aria-label="Toggle theme">
+            <span data-theme-glyph aria-hidden="true">☾</span>
+          </button>
+          <a class="icon-button" href="https://github.com/jsperry0807-rgb/offense-tracker" aria-label="GitHub repository" title="GitHub repository">GH</a>
+          <a class="icon-button" data-edit-link href="https://github.com/jsperry0807-rgb/offense-tracker" aria-label="Edit this page" title="Edit this page">✎</a>
+        </div>
+      </header>
+      <div class="content-wrap">
+        <article class="content">
+          <section class="hero">
+            <p class="eyebrow">Teacher workspace</p>
+            <h1>Offense Tracker documentation</h1>
+            <p class="lead">
+              A mobile-first behavior logging app built around QR student lookup. Scan a card,
+              tap what happened, add context, and get dated reports with gradebook-ready copy.
+            </p>
+            <div class="badges">
+              <span class="badge brand">Next.js 16</span>
+              <span class="badge">TypeScript</span>
+              <span class="badge">MongoDB</span>
+              <span class="badge">Auth.js · Entra ID</span>
+              <span class="badge">GitHub Pages</span>
+            </div>
+            <div class="hero-actions">
+              <a class="button primary" href="architecture.html">Start with architecture →</a>
+              <a class="button" href="development.html">Run it locally</a>
+              <a class="button" href="https://github.com/jsperry0807-rgb/offense-tracker">View source</a>
+            </div>
+          </section>
+
+          <div class="callout danger">
+            <div class="callout-icon" aria-hidden="true">!</div>
+            <div class="callout-body">
+              <span class="callout-title">Not pilot-ready for real student data</span>
+              <p>
+                Both the prototype and the production workspace currently use fictional data.
+                Before real records are allowed, the district Entra tenant, audit logging,
+                tenant-scoped access, retention rules, and a security review still need to land.
+              </p>
+            </div>
+          </div>
+
+          <h2 id="what-is-it">What is Offense Tracker?</h2>
+          <p>
+            Offense Tracker is a teacher-facing web app for fast classroom behavior logging.
+            The core loop is deliberately short: open the scanner or roster, select a student,
+            tap one or more behaviors, optionally add a note or severity, and save. Every entry
+            is scoped to a teacher and a class, and reports can be filtered by preset or custom
+            date ranges.
+          </p>
+          <ul class="feature-list">
+            <li>
+              <span class="fl-icon" aria-hidden="true">⌗</span>
+              <div class="fl-copy">
+                <strong>Scan → tap → save</strong>
+                <p>Camera scanning with ZXing, a manual code fallback, and opaque QR cards that work with any phone camera.</p>
+              </div>
+            </li>
+            <li>
+              <span class="fl-icon" aria-hidden="true">▤</span>
+              <div class="fl-copy">
+                <strong>Class-scoped rosters</strong>
+                <p>Teachers create classes, paste whole rosters, search by name or ID, and move existing students between classes without duplicates.</p>
+              </div>
+            </li>
+            <li>
+              <span class="fl-icon" aria-hidden="true">◷</span>
+              <div class="fl-copy">
+                <strong>Dated reports</strong>
+                <p>Today, 7 days, 30 days, this month, or a custom window — with behavior breakdowns, per-student counts, and copy-ready gradebook lines.</p>
+              </div>
+            </li>
+          </ul>
+
+          <h2 id="docs-map">Documentation map</h2>
+          <div class="cards">
+            <a class="card" href="architecture.html">
+              <span class="card-kicker">System</span>
+              <span class="card-title">Architecture</span>
+              <span class="card-copy">Request lifecycle, runtime modes, backend switching, and the repository layout.</span>
+            </a>
+            <a class="card" href="development.html">
+              <span class="card-kicker">Setup</span>
+              <span class="card-title">Local development</span>
+              <span class="card-copy">Install, environment variables, the JSON dev store, scripts, and troubleshooting.</span>
+            </a>
+            <a class="card" href="application.html">
+              <span class="card-kicker">Product</span>
+              <span class="card-title">Routes &amp; flows</span>
+              <span class="card-copy">Every screen from login to reports, plus the scan, import, and entry workflows.</span>
+            </a>
+            <a class="card" href="data-model.html">
+              <span class="card-kicker">Reference</span>
+              <span class="card-title">Data model</span>
+              <span class="card-copy">Domain types, Mongo collections, indexes, invariants, and the local JSON store.</span>
+            </a>
+            <a class="card" href="server-actions.html">
+              <span class="card-kicker">Reference</span>
+              <span class="card-title">Server actions</span>
+              <span class="card-copy">Validation, redirects, revalidation, API routes, and the action contract.</span>
+            </a>
+            <a class="card" href="modules.html">
+              <span class="card-kicker">Reference</span>
+              <span class="card-title">Library &amp; components</span>
+              <span class="card-copy">What each module and React component does, with props and responsibilities.</span>
+            </a>
+            <a class="card" href="security.html">
+              <span class="card-kicker">Operations</span>
+              <span class="card-title">Security</span>
+              <span class="card-copy">Auth providers, tenant restriction, teacher scoping, rate limits, headers, and gaps.</span>
+            </a>
+            <a class="card" href="deployment.html">
+              <span class="card-kicker">Operations</span>
+              <span class="card-title">Deployment</span>
+              <span class="card-copy">GitHub Pages for this site, Railway for the app, Atlas, Entra, and checklists.</span>
+            </a>
+            <a class="card" href="prototype.html">
+              <span class="card-kicker">History</span>
+              <span class="card-title">Prototype</span>
+              <span class="card-copy">The dependency-free phase 0 demo, how it runs, and how it differs from production.</span>
+            </a>
+            <a class="card" href="roadmap.html">
+              <span class="card-kicker">Status</span>
+              <span class="card-title">Roadmap</span>
+              <span class="card-copy">What works today, what is partial, and what must happen before a pilot.</span>
+            </a>
+          </div>
+
+          <h2 id="quick-start">Quick start</h2>
+          <p>From the repository root, the production app is under <code>web/</code>.</p>
+          <pre><code><span class="comment"># install and configure</span>
+cd web
+npm install
+Copy-Item .env.example .env.local
+
+<span class="comment"># add AUTH_SECRET and (optionally) MongoDB values to .env.local</span>
+npm run db:check
+npm run dev</code></pre>
+          <p>
+            Open <code>http://localhost:3000</code>. In development the app automatically uses a
+            local test teacher and a JSON data store at <code>web/.data/dev-db.json</code>, so
+            MongoDB is not required. Production builds always use MongoDB and Microsoft Entra ID.
+          </p>
+
+          <h2 id="at-a-glance">System at a glance</h2>
+          <div class="flow">
+            <div class="flow-row">
+              <div class="flow-node"><strong>Browser</strong><span>Server-rendered pages + small client islands</span></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-node"><strong>Proxy</strong><span>Rate limit + security headers</span></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-node"><strong>App Router</strong><span>Server components and server actions</span></div>
+            </div>
+            <div class="flow-row">
+              <div class="flow-node"><strong>Session</strong><span>Auth.js JWT → teacher record</span></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-node"><strong>Store façade</strong><span><code>@/lib/store</code> selects a backend</span></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-node"><strong>Persistence</strong><span>MongoDB in production, JSON in dev</span></div>
+            </div>
+          </div>
+
+          <h2 id="status">Status summary</h2>
+          <div class="meta-grid">
+            <div class="meta"><span>Core loop</span><strong>Implemented</strong></div>
+            <div class="meta"><span>Reports &amp; gradebook copy</span><strong>Implemented</strong></div>
+            <div class="meta"><span>Real student data</span><strong>Not approved</strong></div>
+          </div>
+          <p>
+            See <a href="roadmap.html">Roadmap</a> for the full implemented / partial / missing
+            matrix, and <a href="security.html#before-real-data">Security → Before real data</a>
+            for the production-readiness checklist.
+          </p>
+
+          <nav class="pager" aria-label="Pagination">
+            <span class="spacer"></span>
+            <a class="next" href="architecture.html"><span>Next</span><strong>Architecture →</strong></a>
+          </nav>
+        </article>
+        <aside class="toc" data-toc aria-label="On this page"></aside>
+      </div>
+    </main>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

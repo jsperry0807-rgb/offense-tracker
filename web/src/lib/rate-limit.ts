@@ -3,11 +3,18 @@
 // This lives inside the app process, so counters reset on restart and are not
 // shared between instances. That is enough for a single-instance pilot; switch
 // to Redis/Upstash before running more than one app instance.
+/** Counter and reset time for one rate-limit key. */
 type Bucket = {
   count: number;
   resetAt: number;
 };
 
+/**
+ * Outcome of a rate-limit check.
+ *
+ * `resetAt` is an epoch millisecond timestamp; `retryAfterSeconds` is the
+ * human-friendly value for a `Retry-After` header and is 0 when allowed.
+ */
 export type RateLimitResult = {
   allowed: boolean;
   limit: number;
@@ -21,6 +28,7 @@ const MAX_BUCKETS = 10_000;
 const SWEEP_INTERVAL_MS = 60_000;
 let lastSweep = Date.now();
 
+/** Remove expired buckets to keep the in-memory map bounded. */
 function sweep(now: number) {
   for (const [key, bucket] of buckets) {
     if (bucket.resetAt <= now) buckets.delete(key);
@@ -28,6 +36,13 @@ function sweep(now: number) {
   lastSweep = now;
 }
 
+/**
+ * Consume one request from a fixed-window bucket.
+ *
+ * A new window starts lazily on the first request after expiry. The map is
+ * capped at `MAX_BUCKETS`; when full, expired entries are swept and then the
+ * oldest bucket is evicted so memory cannot grow without bound.
+ */
 export function checkRateLimit(
   key: string,
   limit: number,

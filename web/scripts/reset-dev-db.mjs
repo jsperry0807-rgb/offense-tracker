@@ -1,3 +1,8 @@
+/**
+ * Delete the local development JSON store (`web/.data/dev-db.json`).
+ *
+ * Run with `npm run dev:db:reset`. Missing files are treated as success.
+ */
 import { rm } from "node:fs/promises";
 import path from "node:path";
 

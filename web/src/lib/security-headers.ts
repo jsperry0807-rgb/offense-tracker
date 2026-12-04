@@ -24,6 +24,11 @@ const contentSecurityPolicy = [
   "manifest-src 'self'",
 ].join("; ");
 
+/**
+ * Security headers applied to every response.
+ *
+ * Kept in one module so `next.config.ts` and `proxy.ts` cannot drift apart.
+ */
 export const SECURITY_HEADERS = {
   "Content-Security-Policy": contentSecurityPolicy,
   "Cross-Origin-Opener-Policy": "same-origin",

@@ -1,3 +1,10 @@
+/**
+ * Check the Microsoft Entra ID environment configuration.
+ *
+ * Run with `npm run auth:check`. Loads `web/.env.local` when present, reports
+ * missing values, and prints the callback URL to register in Entra. Exits with
+ * code 1 when the provider is not usable.
+ */
 import { existsSync } from "node:fs";
 
 if (existsSync(".env.local")) {

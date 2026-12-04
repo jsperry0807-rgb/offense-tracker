@@ -8,6 +8,7 @@ import type {
   DateWindow,
   Incident,
   ReportData,
+  ReportLogEntry,
   RosterStudent,
   Student,
   Teacher,
@@ -34,6 +35,10 @@ import type { BulkStudentRow } from "./parse-students";
 const uri = process.env.MONGODB_URI?.trim() ?? "";
 const dbName = process.env.MONGODB_DB?.trim() || "offense_tracker";
 
+/**
+ * MongoDB document for a teacher. `_id` is the normalized email address, which
+ * makes first-time sign-in idempotent and keeps the unique index meaningful.
+ */
 type TeacherDoc = {
   _id: string;
   email: string;
@@ -42,6 +47,10 @@ type TeacherDoc = {
   createdAt: Date;
 };
 
+/**
+ * Classroom document. `archivedAt` doubles as the soft-delete flag; active
+ * queries filter it to `null`.
+ */
 type ClassDoc = {
   _id: string;
   teacherId: string;
@@ -53,6 +62,11 @@ type ClassDoc = {
   createdAt: Date;
 };
 
+/**
+ * Student document. `externalIdLower` backs the per-teacher unique index so
+ * IDs compare case-insensitively, while `qrToken` is an opaque scan key.
+ * `classIds` embeds membership, avoiding a join collection.
+ */
 type StudentDoc = {
   _id: string;
   teacherId: string;
@@ -66,6 +80,7 @@ type StudentDoc = {
   createdAt: Date;
 };
 
+/** Behavior vocabulary document, ordered by `sortOrder` for the entry form. */
 type BehaviorDoc = {
   _id: string;
   teacherId: string;
@@ -78,6 +93,10 @@ type BehaviorDoc = {
   sortOrder: number;
 };
 
+/**
+ * Behavior snapshot embedded in an incident. Editing or deactivating a behavior
+ * later must not change historical entries, so the display fields are copied.
+ */
 type IncidentBehaviorDoc = {
   id: string;
   label: string;
@@ -85,6 +104,7 @@ type IncidentBehaviorDoc = {
   icon: string;
 };
 
+/** One saved behavior entry for a student in a class. */
 type IncidentDoc = {
   _id: string;
   teacherId: string;
@@ -98,6 +118,7 @@ type IncidentDoc = {
   createdAt: Date;
 };
 
+/** Per-teacher entry-form preferences. `_id` matches the teacher ID. */
 type SettingsDoc = {
   _id: string;
   teacherId: string;
@@ -107,6 +128,7 @@ type SettingsDoc = {
   warnDuplicates: boolean;
 };
 
+/** Typed handles for every collection used by this module. */
 type Collections = {
   teachers: Collection<TeacherDoc>;
   classes: Collection<ClassDoc>;
@@ -116,12 +138,25 @@ type Collections = {
   settings: Collection<SettingsDoc>;
 };
 
+/** A live connection bundle: raw `Db` for probes plus typed collections. */
 type Connection = Collections & { db: Db };
 
+/**
+ * Process-wide connection cache. Next.js can evaluate this module multiple
+ * times in development, so storing the promise on `globalThis` prevents a new
+ * Mongo client on every hot reload.
+ */
 const globalForMongo = globalThis as unknown as {
   __offenseMongo?: Promise<Connection>;
 };
 
+/**
+ * Lazily open the MongoDB connection, ensure indexes, and return typed
+ * collections.
+ *
+ * The promise is cached so concurrent requests share one client. A rejected
+ * promise is cleared so a transient failure can be retried on the next request.
+ */
 function connect(): Promise<Connection> {
   if (!uri) {
     return Promise.reject(
@@ -146,6 +181,7 @@ function connect(): Promise<Connection> {
   return globalForMongo.__offenseMongo;
 }
 
+/** Bind typed collection handles to a database instance. */
 function collections(db: Db): Collections {
   return {
     teachers: db.collection<TeacherDoc>("teachers"),
@@ -157,6 +193,15 @@ function collections(db: Db): Collections {
   };
 }
 
+/**
+ * Create the indexes the app relies on. Index creation is idempotent, so this
+ * runs on every cold start and repairs a database that was provisioned without
+ * them.
+ *
+ * The unique students index is scoped to `(teacherId, externalIdLower)` so two
+ * teachers can use the same school ID, while an ID stays unique per teacher.
+ * `qrToken` is globally unique because scan links carry only the token.
+ */
 async function ensureIndexes(db: Db) {
   const { teachers, classes, students, behaviors, incidents } = collections(db);
   await Promise.all([
@@ -177,23 +222,34 @@ export async function pingDatabase(): Promise<void> {
   await db.command({ ping: 1 });
 }
 
+/** Generate an opaque QR token with no personal information in it. */
 function newQrToken() {
   return randomUUID().replaceAll("-", "");
 }
 
+/** Palette used to distinguish classes in the switcher and settings list. */
 const CLASS_COLORS = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#8b5cf6", "#f43f5e"];
+/** Palette assigned randomly to new students for avatars. */
 const STUDENT_COLORS = ["#f59e0b", "#0ea5e9", "#8b5cf6", "#10b981", "#ef4444", "#ec4899", "#14b8a6", "#f97316", "#6366f1", "#84cc16"];
 
+/**
+ * Detect a MongoDB duplicate-key error (code 11000).
+ *
+ * Callers catch this to turn insert races into user-friendly outcomes instead
+ * of leaking driver internals.
+ */
 function isDuplicateKey(error: unknown) {
   return error instanceof MongoServerError && error.code === 11000;
 }
 
+/** Stable roster sort order: last name, then first name, case-insensitive. */
 function byName(a: { lastName: string; firstName: string }, b: { lastName: string; firstName: string }) {
   const last = a.lastName.localeCompare(b.lastName, "en", { sensitivity: "base" });
   if (last !== 0) return last;
   return a.firstName.localeCompare(b.firstName, "en", { sensitivity: "base" });
 }
 
+/** Convert a class document into the serializable API shape. */
 function mapClass(doc: ClassDoc): Classroom {
   return {
     id: doc._id,
@@ -206,6 +262,7 @@ function mapClass(doc: ClassDoc): Classroom {
   };
 }
 
+/** Convert a student document into the serializable API shape. */
 function mapStudent(doc: StudentDoc): Student {
   return {
     id: doc._id,
@@ -217,6 +274,7 @@ function mapStudent(doc: StudentDoc): Student {
   };
 }
 
+/** Convert a behavior document into the serializable API shape. */
 function mapBehavior(doc: BehaviorDoc): Behavior {
   return {
     id: doc._id,
@@ -228,6 +286,7 @@ function mapBehavior(doc: BehaviorDoc): Behavior {
   };
 }
 
+/** Convert an incident document (including embedded behaviors) for the UI. */
 function mapIncident(doc: IncidentDoc): Incident {
   return {
     id: doc._id,
@@ -246,6 +305,13 @@ function mapIncident(doc: IncidentDoc): Incident {
   };
 }
 
+/**
+ * Percentage of behavior instances with a positive tone for a given match
+ * filter.
+ *
+ * The count is per behavior, not per entry: one entry with two behaviors
+ * contributes two instances. Returns 0 when nothing matches.
+ */
 async function positiveShare(match: Record<string, unknown>): Promise<number> {
   const { incidents } = await connect();
   const [row] = await incidents
@@ -264,6 +330,14 @@ async function positiveShare(match: Record<string, unknown>): Promise<number> {
   return row?.total ? Math.round((Number(row.positive) / Number(row.total)) * 100) : 0;
 }
 
+/**
+ * Ensure a teacher record exists and return it with a valid selected class.
+ *
+ * First sign-in creates the teacher, seeds the default behavior vocabulary and
+ * settings, and picks the first class (if any). Subsequent sign-ins refresh the
+ * display name. If a previous seed stopped part way through, settings are the
+ * completion marker and are re-seeded.
+ */
 export async function ensureTeacher(input: { email: string; name: string }): Promise<Teacher> {
   const email = input.email.trim().toLowerCase();
   if (!email) throw new Error("A teacher email is required.");
@@ -311,6 +385,7 @@ export async function ensureTeacher(input: { email: string; name: string }): Pro
   };
 }
 
+/** Active classes for a teacher, ordered oldest first then by period. */
 export async function getClasses(teacherId: string): Promise<Classroom[]> {
   const { classes } = await connect();
   const docs = await classes
@@ -320,6 +395,7 @@ export async function getClasses(teacherId: string): Promise<Classroom[]> {
   return docs.map(mapClass);
 }
 
+/** Archived classes for a teacher, most recently archived first. */
 export async function getArchivedClasses(teacherId: string): Promise<Classroom[]> {
   const { classes } = await connect();
   const docs = await classes
@@ -329,12 +405,19 @@ export async function getArchivedClasses(teacherId: string): Promise<Classroom[]
   return docs.map(mapClass);
 }
 
+/** Look up one active class owned by the teacher. */
 export async function getClass(teacherId: string, classId: string): Promise<Classroom | undefined> {
   const { classes } = await connect();
   const doc = await classes.findOne({ _id: classId, teacherId, archivedAt: null });
   return doc ? mapClass(doc) : undefined;
 }
 
+/**
+ * The teacher's selected class, falling back to their first active class.
+ *
+ * The fallback is persisted so later requests do not repeat the lookup. Returns
+ * `undefined` when the teacher has no active classes.
+ */
 export async function getSelectedClass(teacherId: string): Promise<Classroom | undefined> {
   const { teachers } = await connect();
   const teacher = await teachers.findOne({ _id: teacherId }, { projection: { selectedClassId: 1 } });
@@ -349,12 +432,18 @@ export async function getSelectedClass(teacherId: string): Promise<Classroom | u
   return first;
 }
 
+/** Persist the selected class after verifying it belongs to the teacher. */
 export async function selectClass(teacherId: string, classId: string): Promise<void> {
   if (!(await getClass(teacherId, classId))) throw new Error("Class not found.");
   const { teachers } = await connect();
   await teachers.updateOne({ _id: teacherId }, { $set: { selectedClassId: classId } });
 }
 
+/**
+ * Create a class, assign the next palette color, and select it for the teacher.
+ *
+ * A numeric period is normalized to `Period N`; a blank room becomes `TBD`.
+ */
 export async function createClass(
   teacherId: string,
   input: { name: string; period: string; room: string },
@@ -383,6 +472,7 @@ export async function createClass(
   return mapClass(doc);
 }
 
+/** Update an active class's name, period, and room, normalizing like create. */
 export async function updateClass(
   teacherId: string,
   classId: string,
@@ -406,6 +496,10 @@ export async function updateClass(
   return mapClass(updated);
 }
 
+/**
+ * If the removed class was selected, move the selection to the first remaining
+ * active class (or clear it).
+ */
 async function selectFallbackClass(teacherId: string, removedClassId: string) {
   const { teachers } = await connect();
   const teacher = await teachers.findOne(
@@ -421,6 +515,11 @@ async function selectFallbackClass(teacherId: string, removedClassId: string) {
   );
 }
 
+/**
+ * Soft-delete a class by stamping `archivedAt`.
+ *
+ * Roster membership and incidents are preserved so the class can be restored.
+ */
 export async function archiveClass(teacherId: string, classId: string): Promise<void> {
   const { classes } = await connect();
   const result = await classes.updateOne(
@@ -431,6 +530,7 @@ export async function archiveClass(teacherId: string, classId: string): Promise<
   await selectFallbackClass(teacherId, classId);
 }
 
+/** Restore an archived class to the active list. */
 export async function restoreClass(teacherId: string, classId: string): Promise<void> {
   const { classes } = await connect();
   const result = await classes.updateOne(
@@ -440,6 +540,14 @@ export async function restoreClass(teacherId: string, classId: string): Promise<
   if (!result.matchedCount) throw new Error("Archived class not found.");
 }
 
+/**
+ * Permanently delete a class and everything tied to it.
+ *
+ * - Removes the class document.
+ * - Pulls the class ID from every enrolled student's `classIds`.
+ * - Deletes incidents for the class.
+ * - Deletes students who were enrolled only in this class, plus their incidents.
+ */
 export async function deleteClass(teacherId: string, classId: string): Promise<void> {
   const { classes, students, incidents } = await connect();
   const doc = await classes.findOne({ _id: classId, teacherId });
@@ -474,6 +582,7 @@ export async function deleteClass(teacherId: string, classId: string): Promise<v
   await selectFallbackClass(teacherId, classId);
 }
 
+/** Student counts keyed by class ID, used by the class switcher. */
 export async function getClassCounts(teacherId: string): Promise<Record<string, number>> {
   const { students } = await connect();
   const rows = await students
@@ -486,6 +595,15 @@ export async function getClassCounts(teacherId: string): Promise<Record<string, 
   return Object.fromEntries(rows.map((row) => [row._id, Number(row.count)]));
 }
 
+/**
+ * Roster rows for a class with per-student counts in the date range.
+ *
+ * Two aggregations run in parallel: one for entries/positive/concern inside the
+ * range and one for the most recent entry of all time. The rows are merged in
+ * memory so a student with no activity still appears with zero counts.
+ *
+ * The default range is the trailing 30 local days.
+ */
 export async function getRoster(
   teacherId: string,
   classId: string,
@@ -572,6 +690,11 @@ export async function getRoster(
   });
 }
 
+/**
+ * Dashboard aggregates for one class: roster size, today's entry and student
+ * counts, positive share, the students logged today, and the five latest
+ * entries of all time.
+ */
 export async function getDashboard(teacherId: string, classroom: Classroom): Promise<DashboardData> {
   const { students, incidents } = await connect();
   const today = startOfToday();
@@ -648,6 +771,7 @@ export async function getDashboard(teacherId: string, classroom: Classroom): Pro
   };
 }
 
+/** Active behavior vocabulary, ordered for the entry form. */
 export async function getBehaviors(teacherId: string): Promise<Behavior[]> {
   const { behaviors } = await connect();
   const docs = await behaviors
@@ -657,6 +781,12 @@ export async function getBehaviors(teacherId: string): Promise<Behavior[]> {
   return docs.map(mapBehavior);
 }
 
+/**
+ * Per-teacher form settings with defaults applied when no document exists.
+ *
+ * Defaults: severity hidden, "Other" note required, haptics on, duplicate
+ * warnings on.
+ */
 export async function getSettings(teacherId: string) {
   const { settings } = await connect();
   const doc = await settings.findOne({ _id: teacherId });
@@ -669,6 +799,7 @@ export async function getSettings(teacherId: string) {
   };
 }
 
+/** Whether the student is enrolled in the given class. */
 export async function isStudentInClass(
   teacherId: string,
   classId: string,
@@ -679,6 +810,13 @@ export async function isStudentInClass(
   return count > 0;
 }
 
+/**
+ * Resolve which active class a student belongs to.
+ *
+ * Prefers the teacher's selected class when the student is enrolled in it,
+ * otherwise the first matching class. Returns `undefined` when the student has
+ * no active class.
+ */
 export async function getStudentClass(
   teacherId: string,
   studentId: string,
@@ -697,6 +835,13 @@ export async function getStudentClass(
   return classes.find((candidate) => student.classIds.includes(candidate.id));
 }
 
+/**
+ * Save one behavior entry for a student in a class.
+ *
+ * Validates enrollment and requires at least one behavior, then snapshots the
+ * chosen behavior labels/tones/icons. `occurredAt` defaults to now. Returns the
+ * new incident ID.
+ */
 export async function createIncident(input: {
   teacherId: string;
   classId: string;
@@ -736,6 +881,18 @@ export async function createIncident(input: {
   return id;
 }
 
+/**
+ * Import a batch of parsed students into a class.
+ *
+ * For each row:
+ * - invalid rows are skipped;
+ * - an existing student ID joins this class instead of duplicating the record;
+ * - an already-enrolled student is skipped;
+ * - otherwise a new student is created with a fresh QR token.
+ *
+ * Insert races are handled by re-reading after a duplicate-key error. Returns
+ * `added`, `enrolled`, and `skipped` counts for the form summary.
+ */
 export async function addStudentsBulk(
   teacherId: string,
   classId: string,
@@ -797,6 +954,7 @@ export async function addStudentsBulk(
   return { added, enrolled, skipped };
 }
 
+/** Add a single student by delegating to the bulk importer. */
 export async function addStudent(
   teacherId: string,
   classId: string,
@@ -813,12 +971,20 @@ export async function addStudent(
   ]);
 }
 
+/** Look up one student owned by the teacher. */
 export async function getStudent(teacherId: string, studentId: string): Promise<Student | undefined> {
   const { students } = await connect();
   const doc = await students.findOne({ _id: studentId, teacherId });
   return doc ? mapStudent(doc) : undefined;
 }
 
+/**
+ * Update a student's name and external ID.
+ *
+ * Student IDs are compared case-insensitively per teacher; conflicts are
+ * rejected before the write and again if a concurrent insert wins the race.
+ * Historical incidents are unaffected because they store snapshots.
+ */
 export async function updateStudent(
   teacherId: string,
   studentId: string,
@@ -858,6 +1024,12 @@ export async function updateStudent(
   return mapStudent(updated);
 }
 
+/**
+ * Remove a student from one class.
+ *
+ * If the student has other classes, only membership changes. If this was their
+ * final class, the student record and all of their incidents are deleted.
+ */
 export async function removeStudentFromClass(
   teacherId: string,
   classId: string,
@@ -906,6 +1078,12 @@ function scannedKey(rawCode: string): string {
   return code;
 }
 
+/**
+ * Resolve a scanned code to a student and class.
+ *
+ * Accepts a QR token or a student ID, selects the student's class, and returns
+ * `null` when nothing matches or the student has no active class.
+ */
 export async function resolveScannedStudent(
   teacherId: string,
   rawCode: string,
@@ -929,6 +1107,7 @@ export async function resolveScannedStudent(
   return { student: mapStudent(doc), classroom };
 }
 
+/** The ten most recent entries for a student in a class, newest first. */
 export async function getStudentHistory(
   teacherId: string,
   classId: string,
@@ -943,6 +1122,13 @@ export async function getStudentHistory(
   return docs.map(mapIncident);
 }
 
+/**
+ * Aggregated report data for one class and inclusive date window.
+ *
+ * The summary, behavior totals by student, student totals, chronological
+ * entries, and positive share run in parallel. Behavior rows are merged and
+ * sorted by count, and the entry log gives the UI gradebook-ready copy text.
+ */
 export async function getReport(
   teacherId: string,
   classId: string,
@@ -951,7 +1137,7 @@ export async function getReport(
   const { students, incidents } = await connect();
   const match = { teacherId, classId, occurredAt: { $gte: range.from, $lte: range.to } };
 
-  const [summaryRow, behaviorRows, studentRows, share] = await Promise.all([
+  const [summaryRow, behaviorRows, studentRows, entryDocs, share] = await Promise.all([
     incidents
       .aggregate<{ entries: number; students: string[] }>([
         { $match: match },
@@ -990,6 +1176,7 @@ export async function getReport(
         { $group: { _id: "$studentId", count: { $sum: 1 } } },
       ])
       .toArray(),
+    incidents.find(match).sort({ occurredAt: 1 }).toArray(),
     positiveShare(match),
   ]);
 
@@ -1001,6 +1188,21 @@ export async function getReport(
     ? await students.find({ _id: { $in: [...studentIds] }, teacherId }).toArray()
     : [];
   const studentById = new Map(studentDocs.map((doc) => [doc._id, doc]));
+
+  const log = entryDocs.flatMap<ReportLogEntry>((doc) => {
+    const student = studentById.get(doc.studentId);
+    if (!student) return [];
+    const incident = mapIncident(doc);
+    return [
+      {
+        id: incident.id,
+        student: mapStudent(student),
+        occurredAt: incident.occurredAt,
+        note: incident.note,
+        behaviors: incident.behaviors,
+      },
+    ];
+  });
 
   const behaviorMap = new Map<
     string,
@@ -1047,9 +1249,11 @@ export async function getReport(
     positiveShare: share,
     behaviors: behaviorList,
     studentRows: studentList,
+    log,
   };
 }
 
+/** Simple account totals shown on the Settings page. */
 export async function getStats(teacherId: string) {
   const { classes, students, incidents } = await connect();
   const [classCount, studentCount, incidentCount] = await Promise.all([
@@ -1064,7 +1268,12 @@ export async function getStats(teacherId: string) {
   };
 }
 
-/** Default behavior vocabulary created for every new teacher. */
+/**
+ * Default behavior vocabulary created for every new teacher.
+ *
+ * Settings are written last and act as the seed-complete marker used by
+ * `ensureTeacher`.
+ */
 async function seedTeacher(teacherId: string) {
   const { behaviors, settings } = await connect();
 
@@ -1105,10 +1314,12 @@ async function seedTeacher(teacherId: string) {
   });
 }
 
+/** Display name for a teacher, falling back to the email when the name is blank. */
 export function teacherDisplayName(teacher: Teacher) {
   return teacher.name || teacher.email;
 }
 
+/** Full display name for a student. */
 export function studentName(student: Student) {
   return nameOf(student);
 }

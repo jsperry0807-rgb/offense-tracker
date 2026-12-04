@@ -1,8 +1,19 @@
+/**
+ * Next.js configuration for the web app.
+ *
+ * The important behavior here is the production alias table: development-only
+ * modules (the JSON store and the local sign-in panel) are swapped for tiny
+ * no-op stubs in production bundles so they cannot be reached in a deployment.
+ */
 import type { NextConfig } from "next";
 import { SECURITY_HEADERS } from "./src/lib/security-headers";
 
-// Development-only modules are replaced with tiny stubs in production builds so
-// the local JSON store and dev sign-in UI cannot ship to a deployed app.
+/**
+ * Turbopack resolve aliases applied only to production builds.
+ *
+ * Keeping these as build-time aliases (rather than runtime checks) guarantees
+ * the dev-only modules and their dependencies are not shipped.
+ */
 const productionOnlyAliases: Record<string, string> =
   process.env.NODE_ENV === "production"
     ? {
@@ -11,6 +22,7 @@ const productionOnlyAliases: Record<string, string> =
       }
     : {};
 
+/** The validated Next.js configuration object. */
 const nextConfig: NextConfig = {
   // Do not advertise the framework in responses.
   poweredByHeader: false,

@@ -13,12 +13,14 @@ import {
   type DevAccount,
 } from "@/lib/dev-account";
 
+/** Subscribe to cross-tab changes of the stored dev account. */
 function subscribeToAccount(onChange: () => void) {
   if (typeof window === "undefined") return () => {};
   window.addEventListener("storage", onChange);
   return () => window.removeEventListener("storage", onChange);
 }
 
+/** Client snapshot of the stored account used by `useSyncExternalStore`. */
 function accountSnapshot() {
   try {
     return window.localStorage.getItem(DEV_ACCOUNT_STORAGE_KEY) ?? "";
@@ -27,10 +29,12 @@ function accountSnapshot() {
   }
 }
 
+/** Server snapshot: storage is unavailable during SSR. */
 function serverAccountSnapshot() {
   return "";
 }
 
+/** Parse the stored JSON, falling back to the default dev identity. */
 function parseAccount(raw: string): DevAccount {
   if (!raw) return DEFAULT_DEV_ACCOUNT;
   try {
@@ -106,6 +110,7 @@ export function DevLoginPanel({
   );
 }
 
+/** Submit button that reflects the pending state of the dev sign-in form. */
 function DevSubmitButton() {
   const { pending } = useFormStatus();
 

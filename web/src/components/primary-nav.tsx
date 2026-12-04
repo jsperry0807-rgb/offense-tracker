@@ -13,10 +13,23 @@ const items = [
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
+/**
+ * Primary navigation for both layouts: a fixed sidebar on large screens and a
+ * bottom tab bar (with a raised Scan button) on phones.
+ *
+ * The current route is derived from `usePathname()`; nested routes keep their
+ * section highlighted.
+ */
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/**
+ * Responsive app navigation.
+ *
+ * Renders a persistent sidebar at `lg` and above, and a five-item bottom bar on
+ * smaller screens. Print styles hide both via the `no-print` class.
+ */
 export function PrimaryNav({ teacher }: { teacher: Teacher }) {
   const pathname = usePathname();
 

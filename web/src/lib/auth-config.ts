@@ -48,6 +48,12 @@ function normalizeIssuer(raw: string) {
   return raw.trim().replace(/\/+$/, "");
 }
 
+/**
+ * Shape of the Microsoft Entra ID claims this app cares about.
+ *
+ * `tid` is the tenant ID used for the optional tenant restriction; the other
+ * fields are accepted in order when deriving the teacher's email.
+ */
 export type MicrosoftProfileClaims = {
   tid?: string;
   email?: string;
@@ -55,6 +61,13 @@ export type MicrosoftProfileClaims = {
   upn?: string;
 };
 
+/**
+ * Resolved state of the Microsoft provider configuration.
+ *
+ * `configured` means all required variables are present, `partial` means some
+ * are missing, and `tenantRestricted` is true for a specific (non-multi-tenant)
+ * tenant ID.
+ */
 export type MicrosoftAuthStatus = {
   configured: boolean;
   partial: boolean;

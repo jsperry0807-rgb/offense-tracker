@@ -1,4 +1,4 @@
-import { ArrowLeft, Clock3, History, Pencil } from "lucide-react";
+import { ArrowLeft, Clock3, History, Pencil, Printer } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Avatar } from "@/components/avatar";
@@ -14,6 +14,12 @@ import {
 } from "@/lib/store";
 import { getCurrentTeacher } from "@/lib/session";
 
+/**
+ * Student profile: recent history, behavior entry form, and QR/edit shortcuts.
+ *
+ * History is limited to the most recent ten entries for this class. The summary
+ * counts behavior instances (not entries) across that history.
+ */
 export default async function StudentPage({
   params,
 }: {
@@ -54,6 +60,13 @@ export default async function StudentPage({
             {nameOf(student)}
           </h1>
         </div>
+        <Link
+          href={`/student/${student.id}/print`}
+          aria-label={`Print QR card for ${nameOf(student)}`}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface"
+        >
+          <Printer size={16} />
+        </Link>
         <Link
           href={`/student/${student.id}/edit`}
           aria-label={`Edit ${nameOf(student)}`}
@@ -144,6 +157,7 @@ export default async function StudentPage({
   );
 }
 
+/** Compact metric card for the student history summary. */
 function Summary({
   label,
   value,

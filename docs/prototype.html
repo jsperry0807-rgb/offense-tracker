@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototype · Offense Tracker Docs</title>
+  <meta name="description" content="The Offense Tracker phase 0 prototype: how to run it, how its hash router and localStorage state work, and how it differs from the production app.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-mark">OT</span>
+          <span><strong>Offense Tracker</strong><small>Documentation</small></span>
+        </a>
+        <button class="search-trigger" type="button" data-open-search>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          Search docs
+          <kbd>Ctrl K</kbd>
+        </button>
+        <nav class="nav" aria-label="Documentation">
+          <p class="nav-label">Getting started</p>
+          <a href="index.html"><span class="nav-dot"></span>Overview</a>
+          <a href="architecture.html"><span class="nav-dot"></span>Architecture</a>
+          <a href="development.html"><span class="nav-dot"></span>Local development</a>
+          <p class="nav-label">Product</p>
+          <a href="application.html"><span class="nav-dot"></span>Routes &amp; flows</a>
+          <a href="data-model.html"><span class="nav-dot"></span>Data model</a>
+          <a href="server-actions.html"><span class="nav-dot"></span>Server actions</a>
+          <a href="modules.html"><span class="nav-dot"></span>Library &amp; components</a>
+          <p class="nav-label">Operations</p>
+          <a href="security.html"><span class="nav-dot"></span>Security</a>
+          <a href="deployment.html"><span class="nav-dot"></span>Deployment</a>
+          <a href="prototype.html"><span class="nav-dot"></span>Prototype</a>
+          <a href="roadmap.html"><span class="nav-dot"></span>Roadmap</a>
+        </nav>
+        <div class="sidebar-footer">
+          <a href="https://github.com/jsperry0807-rgb/offense-tracker">↗ GitHub repository</a>
+          <p>Living documentation · updated December 2026</p>
+        </div>
+      </div>
+    </aside>
+    <div class="overlay" data-close-nav></div>
+    <main class="main" id="main">
+      <header class="topbar">
+        <button class="icon-button nav-toggle" type="button" data-toggle-nav aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a> / Prototype</div>
+        <div class="topbar-actions">
+          <button class="search-trigger" type="button" data-open-search><span class="search-icon" aria-hidden="true">⌕</span>Search<kbd>Ctrl K</kbd></button>
+          <button class="icon-button" type="button" data-toggle-theme aria-label="Toggle theme"><span data-theme-glyph aria-hidden="true">☾</span></button>
+          <a class="icon-button" href="https://github.com/jsperry0807-rgb/offense-tracker" aria-label="GitHub repository" title="GitHub repository">GH</a>
+          <a class="icon-button" data-edit-link href="https://github.com/jsperry0807-rgb/offense-tracker" aria-label="Edit this page" title="Edit this page">✎</a>
+        </div>
+      </header>
+      <div class="content-wrap">
+        <article class="content">
+          <p class="eyebrow">History</p>
+          <h1>Prototype</h1>
+          <p class="lead">
+            The root-level demo is the original phase 0 prototype that validated the scan → tap →
+            save loop. It is still useful for design review, but it is not the production app and
+            must never hold real student data.
+          </p>
+
+          <div class="callout warn">
+            <div class="callout-icon" aria-hidden="true">!</div>
+            <div class="callout-body">
+              <span class="callout-title">Demo only</span>
+              <p>
+                The prototype keeps state in browser localStorage and seeds fictional data. There
+                is no authentication, server, database, or audit trail.
+              </p>
+            </div>
+          </div>
+
+          <h2 id="run">Run the prototype</h2>
+          <p>
+            The repository root has a dependency-free static server. From the repository root:
+          </p>
+          <pre><code>npm start
+<span class="comment"># open http://127.0.0.1:4173/</span></code></pre>
+          <p>
+            Or open <code>prototype/index.html</code> directly. Some browser APIs, notably camera
+            access, require HTTPS or localhost, so the static server is the better choice.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>File</th><th>Role</th></tr></thead>
+              <tbody>
+                <tr><td><code>prototype/index.html</code></td><td>Shell, icon sprite, and mount points.</td></tr>
+                <tr><td><code>prototype/app.js</code></td><td>Seeded state, hash router, views, scanner, forms, reports, and settings.</td></tr>
+                <tr><td><code>prototype/styles.css</code></td><td>Mobile-first design system, dark mode, sheets, and print styles.</td></tr>
+                <tr><td><code>server.js</code></td><td>Static GET/HEAD server with path confinement and baseline headers.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="architecture">How it works</h2>
+          <p>
+            <code>app.js</code> is a single immediately-invoked function with no framework and no
+            build step. The pieces are deliberately small:
+          </p>
+          <div class="flow">
+            <div class="flow-row">
+              <div class="flow-node"><strong>Seed or load</strong><span><code>seedState()</code>, <code>seedIncidents()</code>, or localStorage</span></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-node"><strong>Route</strong><span><code>parseRoute()</code> reads <code>location.hash</code></span></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-node"><strong>Render</strong><span>A view returns HTML into <code>#app</code></span></div>
+            </div>
+            <div class="flow-row">
+              <div class="flow-node"><strong>Bind</strong><span><code>afterRender()</code> attaches delegated listeners</span></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-node"><strong>Mutate</strong><span>Update <code>state</code>, then <code>saveState()</code></span></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-node"><strong>Repeat</strong><span><code>render()</code> re-renders the current route</span></div>
+            </div>
+          </div>
+          <ul>
+            <li><strong>State</strong> — classes, students, behaviors, incidents, settings, and UI preferences under <code>offense-tracker-demo-v1</code>.</li>
+            <li><strong>Seed data</strong> — deterministic random generator (<code>mulberry32</code>) creates several classes, a roster, and dated incidents.</li>
+            <li><strong>Routing</strong> — hash routes such as <code>#/home</code>, <code>#/student/&lt;id&gt;</code>, <code>#/reports</code>, and <code>#/settings</code>.</li>
+            <li><strong>QR</strong> — student links point back to the prototype hash route, so a phone camera opens the student view.</li>
+            <li><strong>Scanner</strong> — html5-qrcode is loaded from a CDN when the scan view needs it; qrcodejs renders demo QR codes.</li>
+            <li><strong>Persistence</strong> — every mutation writes the entire demo state to localStorage.</li>
+          </ul>
+
+          <h2 id="features">Prototype feature set</h2>
+          <ul>
+            <li>Login screen (no real authentication).</li>
+            <li>Home dashboard with class switcher and today's activity.</li>
+            <li>Camera scanner, demo scan sheets, and manual lookup.</li>
+            <li>Student profile, behavior selection, notes, severity, backdating, and duplicate warnings.</li>
+            <li>Roster search, add/edit student, bulk import preview, and QR sheet.</li>
+            <li>Reports with overview, student, behavior, and log tabs; date presets and custom ranges; CSV export.</li>
+            <li>Class add/edit, behavior settings, demo reset, and theme handling.</li>
+          </ul>
+
+          <h2 id="differences">How it differs from production</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Area</th><th>Prototype</th><th>Production app</th></tr></thead>
+              <tbody>
+                <tr><td>Runtime</td><td>Static HTML/CSS/JS with CDN scripts.</td><td>Next.js 16 server and client components.</td></tr>
+                <tr><td>Auth</td><td>None; the login view only routes.</td><td>Auth.js with Microsoft Entra ID; dev-only local provider.</td></tr>
+                <tr><td>Data</td><td>Browser localStorage with seeded demo data.</td><td>MongoDB in production; JSON file in development.</td></tr>
+                <tr><td>Ownership</td><td>One shared demo state.</td><td>Teacher-scoped records on every query.</td></tr>
+                <tr><td>Reports</td><td>Client-side filtering over demo incidents; CSV export.</td><td>Server-side aggregation; gradebook copy, no CSV yet.</td></tr>
+                <tr><td>QR links</td><td>Hash links into the demo.</td><td>Opaque <code>/s/&lt;token&gt;</code> short links with sign-in.</td></tr>
+                <tr><td>Security</td><td>None.</td><td>Rate limits, headers, tenant checks, teacher scoping.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="keeping-it">Why keep it?</h2>
+          <p>
+            The prototype is a fast, dependency-free way to review interaction design without
+            setting up MongoDB, Entra, or Node dependencies. It also documents intended behavior
+            when the production app and the design spec disagree. Treat it as a reference and a
+            demo, not a parallel implementation: new production features belong in
+            <code>web/</code>.
+          </p>
+
+          <h2 id="resetting">Reset the demo</h2>
+          <p>
+            Use the settings view's reset control, or clear the
+            <code>offense-tracker-demo-v1</code> localStorage key. The next load reseeds the demo
+            data.
+          </p>
+
+          <nav class="pager" aria-label="Pagination">
+            <a href="deployment.html"><span>Previous</span><strong>← Deployment</strong></a>
+            <a class="next" href="roadmap.html"><span>Next</span><strong>Roadmap →</strong></a>
+          </nav>
+        </article>
+        <aside class="toc" data-toc aria-label="On this page"></aside>
+      </div>
+    </main>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

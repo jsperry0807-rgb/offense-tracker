@@ -5,6 +5,12 @@ import { useActionState } from "react";
 import { updateStudentAction, type StudentEditState } from "@/app/actions";
 import type { Student } from "@/lib/types";
 
+/**
+ * Edit form for a student's first name, last name, and unique external ID.
+ *
+ * Uses `useActionState` so validation errors returned by the server action are
+ * shown inline without losing the entered values.
+ */
 export function StudentEditForm({ student }: { student: Student }) {
   const [state, action, pending] = useActionState<StudentEditState, FormData>(
     updateStudentAction,

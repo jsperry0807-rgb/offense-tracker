@@ -1,3 +1,9 @@
+/**
+ * One parsed line from the bulk student textarea.
+ *
+ * `line` is 1-based for user-facing error messages, `raw` keeps the original
+ * text, and `error` is set when the row cannot be imported.
+ */
 export type BulkStudentRow = {
   line: number;
   raw: string;
@@ -7,18 +13,28 @@ export type BulkStudentRow = {
   error?: string;
 };
 
+/** Result of parsing pasted roster text, split into all rows and invalid rows. */
 export type BulkParseResult = {
   rows: BulkStudentRow[];
   errors: BulkStudentRow[];
 };
 
+/**
+ * Supported student ID shape: 2–32 characters, starting with a letter or digit,
+ * followed by letters, digits, dots, underscores, or hyphens.
+ */
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{1,31}$/;
 
 /**
+ * Parse pasted roster text into student rows.
+ *
  * Accepts one student per line using either:
  *   Maya Rodriguez, 100100001
  *   Maya, Rodriguez, 100100001
- * Columns may be comma- or tab-separated. A header row is ignored.
+ * Columns may be comma- or tab-separated. A header row is ignored, blank lines
+ * and `#` comments are skipped, and duplicate student IDs (case-insensitive)
+ * are reported as errors. The parser never throws: validation problems are
+ * returned on each row so the form can show them before submitting.
  */
 export function parseBulkStudents(text: string): BulkParseResult {
   const rows: BulkStudentRow[] = [];

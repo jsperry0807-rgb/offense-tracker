@@ -1,18 +1,27 @@
-import { BarChart3, ChevronDown, UsersRound } from "lucide-react";
+import { BarChart3, ChevronDown, ClipboardList, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ClassSwitcher } from "@/components/class-switcher";
+import { CopyButton } from "@/components/copy-button";
 import { DateRangeControls } from "@/components/date-range-controls";
 import { EmptyState } from "@/components/empty-state";
 import { resolveDateRange, type RangeParams } from "@/lib/date-range";
 import { nameOf } from "@/lib/format";
+import { buildGradebookGroups, gradebookText } from "@/lib/gradebook";
 import { getClassCounts, getClasses, getReport, getSelectedClass } from "@/lib/store";
 import { getCurrentTeacher } from "@/lib/session";
 
+/** Page metadata for reports. */
 export const metadata = {
   title: "Reports",
 };
 
+/**
+ * Reports page for the selected class and URL-driven date range.
+ *
+ * Behavior rows are expandable to reveal the students contributing to each
+ * count. An empty range shows a prompt to log entries or widen the dates.
+ */
 export default async function ReportsPage({
   searchParams,
 }: {
@@ -31,6 +40,9 @@ export default async function ReportsPage({
     to: range.to,
   });
   const maxBehavior = Math.max(1, ...report.behaviors.map((behavior) => behavior.count));
+  const gradebookGroups = buildGradebookGroups(report.log);
+  const gradebookEntries = gradebookGroups.reduce((total, group) => total + group.lines.length, 0);
+  const allGradebookText = gradebookText(gradebookGroups);
 
   return (
     <main className="px-5 pb-8 pt-7 lg:px-10 lg:pb-12 lg:pt-10">
@@ -52,6 +64,46 @@ export default async function ReportsPage({
         <Stat label="students" value={report.students} />
         <Stat label="positive" value={`${report.positiveShare}%`} positive />
       </section>
+
+      {gradebookGroups.length ? (
+        <section className="mt-6">
+          <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">
+                <ClipboardList size={14} />
+                Copy for gradebook
+              </h2>
+              <p className="mt-1 text-[10px] font-semibold text-muted-2">
+                {gradebookEntries} concern {gradebookEntries === 1 ? "line" : "lines"} across{" "}
+                {gradebookGroups.length} {gradebookGroups.length === 1 ? "student" : "students"} ·{" "}
+                {range.label} · positives excluded
+              </p>
+            </div>
+            <CopyButton text={allGradebookText} label="Copy all" />
+          </div>
+
+          <div className="grid gap-2 xl:grid-cols-2">
+            {gradebookGroups.map((group) => (
+              <div
+                key={group.student.id}
+                className="rounded-2xl border border-line bg-surface p-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="min-w-0">
+                    <strong className="block truncate text-xs">{nameOf(group.student)}</strong>
+                    <span className="mt-0.5 block truncate text-[10px] font-semibold text-muted">
+                      ID {group.student.externalId} · {group.lines.length}{" "}
+                      {group.lines.length === 1 ? "line" : "lines"}
+                    </span>
+                  </span>
+                  <CopyButton text={group.text} compact />
+                </div>
+                <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap rounded-xl bg-surface-2 p-2 font-mono text-[11px] leading-5">{group.text}</pre>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {report.entries ? (
         <div className="xl:grid xl:grid-cols-2 xl:items-start xl:gap-8">
@@ -143,12 +195,14 @@ export default async function ReportsPage({
 
       <div className="mt-6 flex items-start gap-3 rounded-2xl border border-line bg-surface-2 p-4 text-[11px] leading-5 text-muted">
         <UsersRound size={17} className="mt-0.5 shrink-0 text-brand" />
-        CSV export and printable reports are the next reporting slice.
+        Copy lists are formatted for gradebook paste. CSV export and printable reports are the
+        next reporting slice.
       </div>
     </main>
   );
 }
 
+/** Compact totals card shown above the report lists. */
 function Stat({ label, value, positive = false }: Readonly<{ label: string; value: number | string; positive?: boolean }>) {
   return (
     <div className="rounded-2xl border border-line bg-surface px-2 py-3 text-center">

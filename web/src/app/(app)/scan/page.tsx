@@ -15,10 +15,18 @@ import {
 } from "@/lib/store";
 import { getCurrentTeacher } from "@/lib/session";
 
+/** Page metadata for the scan screen. */
 export const metadata = {
   title: "Scan",
 };
 
+/**
+ * Scan and quick-lookup screen.
+ *
+ * A printed card may arrive here as `?code=<token>`; that path resolves and
+ * redirects straight to the student. Otherwise the camera scanner and roster
+ * search are available side by side on wide screens.
+ */
 export default async function ScanPage({
   searchParams,
 }: {

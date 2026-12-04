@@ -1,6 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+/**
+ * Shared empty-state card for pages with no rows to show.
+ *
+ * `icon` is a lucide component, `title` is the short headline, and children
+ * provide the explanatory sentence.
+ */
 export function EmptyState({
   icon: Icon,
   title,

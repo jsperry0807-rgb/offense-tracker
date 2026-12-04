@@ -10,10 +10,17 @@ import { formatDay, nameOf } from "@/lib/format";
 import { getClassCounts, getClasses, getRoster, getSelectedClass } from "@/lib/store";
 import { getCurrentTeacher } from "@/lib/session";
 
+/** Page metadata for the roster. */
 export const metadata = {
   title: "Roster",
 };
 
+/**
+ * Class roster with search, date-range counts, and print/edit shortcuts.
+ *
+ * The search filters the already-fetched roster by name or student ID and is
+ * preserved across range changes by the shared date controls.
+ */
 export default async function RosterPage({
   searchParams,
 }: {
@@ -131,6 +138,13 @@ export default async function RosterPage({
               <ChevronRight size={16} className="text-muted-2" />
             </Link>
             <Link
+              href={`/student/${student.id}/print`}
+              aria-label={`Print QR card for ${nameOf(student)}`}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-muted-2 hover:bg-surface-2 hover:text-brand"
+            >
+              <Printer size={15} />
+            </Link>
+            <Link
               href={`/student/${student.id}/edit`}
               aria-label={`Edit ${nameOf(student)}`}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-muted-2 hover:bg-surface-2 hover:text-brand"
@@ -176,6 +190,13 @@ export default async function RosterPage({
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-1">
+                      <Link
+                        href={`/student/${student.id}/print`}
+                        aria-label={`Print QR card for ${nameOf(student)}`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-2 hover:bg-surface-2 hover:text-brand"
+                      >
+                        <Printer size={15} />
+                      </Link>
                       <Link
                         href={`/student/${student.id}/edit`}
                         aria-label={`Edit ${nameOf(student)}`}

@@ -1,14 +1,27 @@
 import { endOfToday, startOfDaysAgo, startOfToday } from "./format";
 import type { DateWindow } from "./types";
 
+/** Date presets offered by the shared range control. */
 export type RangePreset = "today" | "7d" | "30d" | "month" | "custom";
 
+/**
+ * Raw URL search parameters for a date range.
+ *
+ * Pages receive these directly from `searchParams`; `range` is the preset key
+ * and `from`/`to` are `YYYY-MM-DD` strings used by the custom date inputs.
+ */
 export type RangeParams = {
   range?: string;
   from?: string;
   to?: string;
 };
 
+/**
+ * A resolved, inclusive date window plus display metadata.
+ *
+ * `from`/`to` are real `Date` bounds suitable for store queries, while
+ * `start`/`end` are safe values for native `<input type="date">` elements.
+ */
 export type DateRange = DateWindow & {
   preset: RangePreset;
   /** `YYYY-MM-DD` values for the native date inputs. */
@@ -18,6 +31,7 @@ export type DateRange = DateWindow & {
   shortLabel: string;
 };
 
+/** Preset buttons rendered by `DateRangeControls`, in display order. */
 export const RANGE_PRESETS: Array<{ key: RangePreset; label: string }> = [
   { key: "today", label: "Today" },
   { key: "7d", label: "7 days" },
@@ -26,14 +40,22 @@ export const RANGE_PRESETS: Array<{ key: RangePreset; label: string }> = [
   { key: "custom", label: "Custom" },
 ];
 
+/** Midnight at the start of the given local day. */
 function startOfDay(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
+/** The final millisecond of the given local day. */
 function endOfDay(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
 }
 
+/**
+ * Parse a strict `YYYY-MM-DD` value into a local `Date`.
+ *
+ * Returns `null` for missing or malformed values so callers can fall back to a
+ * default range instead of showing an invalid date.
+ */
 function parseDay(value: string | undefined): Date | null {
   if (!value) return null;
   const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -42,6 +64,7 @@ function parseDay(value: string | undefined): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+/** Serialize a local date as the `YYYY-MM-DD` format date inputs expect. */
 function inputValue(date: Date) {
   return [
     date.getFullYear(),
@@ -50,10 +73,12 @@ function inputValue(date: Date) {
   ].join("-");
 }
 
+/** Short `Sep 4` label used inside range summaries. */
 function dayLabel(date: Date) {
   return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(date);
 }
 
+/** Assemble the public `DateRange` shape from resolved bounds. */
 function build(preset: RangePreset, from: Date, to: Date, shortLabel: string): DateRange {
   const span = `${dayLabel(from)} – ${dayLabel(to)}`;
   return {
@@ -71,6 +96,9 @@ function build(preset: RangePreset, from: Date, to: Date, shortLabel: string): D
  * Resolve the report/roster date controls into an inclusive local-time window.
  * Presets ignore `from`/`to`; a custom range falls back to the last 7 days when
  * the dates are missing or invalid.
+ *
+ * If a custom range is reversed, the bounds are swapped so `from` is always the
+ * earlier day. Unknown presets fall back to the default seven-day window.
  */
 export function resolveDateRange(params: RangeParams): DateRange {
   switch (params.range) {

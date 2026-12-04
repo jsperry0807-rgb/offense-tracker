@@ -4,7 +4,8 @@ import { RANGE_PRESETS, type DateRange } from "@/lib/date-range";
  * Preset and custom date controls shared by Reports and Roster.
  *
  * Everything is a plain GET form, so the selected range lives in the URL and
- * server components can read it from `searchParams`.
+ * server components can read it from `searchParams`. `hidden` preserves
+ * unrelated query parameters (such as a roster search) across range changes.
  */
 export function DateRangeControls({
   range,

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture · Offense Tracker Docs</title>
+  <meta name="description" content="How the Offense Tracker Next.js app is structured: rendering model, backend switch, request lifecycle, and design decisions.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-mark">OT</span>
+          <span><strong>Offense Tracker</strong><small>Documentation</small></span>
+        </a>
+        <button class="search-trigger" type="button" data-open-search>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          Search docs
+          <kbd>Ctrl K</kbd>
+        </button>
+        <nav class="nav" aria-label="Documentation">
+          <p class="nav-label">Getting started</p>
+          <a href="index.html"><span class="nav-dot"></span>Overview</a>
+          <a href="architecture.html"><span class="nav-dot"></span>Architecture</a>
+          <a href="development.html"><span class="nav-dot"></span>Local development</a>
+          <p class="nav-label">Product</p>
+          <a href="application.html"><span class="nav-dot"></span>Routes &amp; flows</a>
+          <a href="data-model.html"><span class="nav-dot"></span>Data model</a>
+          <a href="server-actions.html"><span class="nav-dot"></span>Server actions</a>
+          <a href="modules.html"><span class="nav-dot"></span>Library &amp; components</a>
+          <p class="nav-label">Operations</p>
+          <a href="security.html"><span class="nav-dot"></span>Security</a>
+          <a href="deployment.html"><span class="nav-dot"></span>Deployment</a>
+          <a href="prototype.html"><span class="nav-dot"></span>Prototype</a>
+          <a href="roadmap.html"><span class="nav-dot"></span>Roadmap</a>
+        </nav>
+        <div class="sidebar-footer">
+          <a href="https://github.com/jsperry0807-rgb/offense-tracker">↗ GitHub repository</a>
+          <p>Living documentation · updated December 2026</p>
+        </div>
+      </div>
+    </aside>
+    <div class="overlay" data-close-nav></div>
+    <main class="main" id="main">
+      <header class="topbar">
+        <button class="icon-button nav-toggle" type="button" data-toggle-nav aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a> / Architecture</div>
+        <div class="topbar-actions">
+          <button class="search-trigger" type="button" data-open-search><span class="search-icon" aria-hidden="true">⌕</span>Search<kbd>Ctrl K</kbd></button>
+          <button class="icon-button" type="button" data-toggle-theme aria-label="Toggle theme"><span data-theme-glyph aria-hidden="true">☾</span></button>
+          <a class="icon-button" href="https://github.com/jsperry0807-rgb/offense-tracker" aria-label="GitHub repository" title="GitHub repository">GH</a>
+          <a class="icon-button" data-edit-link href="https://github.com/jsperry0807-rgb/offense-tracker" aria-label="Edit this page" title="Edit this page">✎</a>
+        </div>
+      </header>
+      <div class="content-wrap">
+        <article class="content">
+          <p class="eyebrow">System design</p>
+          <h1>Architecture</h1>
+          <p class="lead">
+            A single Next.js service exposes server-rendered pages and server actions. A store
+            façade hides whether data comes from MongoDB or the development JSON file, so every
+            screen and action behaves the same in both modes.
+          </p>
+
+          <h2 id="repository-layout">Repository layout</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Path</th><th>Role</th></tr></thead>
+              <tbody>
+                <tr><td><code>web/</code></td><td>Production Next.js app: pages, actions, data layer, auth, and checks.</td></tr>
+                <tr><td><code>prototype/</code></td><td>Original dependency-free single-page demo used for design validation.</td></tr>
+                <tr><td><code>server.js</code></td><td>Static Node server for the prototype, not the production app.</td></tr>
+                <tr><td><code>docs/</code></td><td>This static documentation site, deployed with GitHub Pages.</td></tr>
+                <tr><td><code>DESIGN.md</code></td><td>Product and UX specification that predates the implementation.</td></tr>
+                <tr><td><code>README.md</code>, <code>Notes.md</code></td><td>Repository overview, setup notes, and original requirements.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="runtime-modes">Runtime modes</h2>
+          <p>
+            The app chooses a backend once per server process in <code>web/src/lib/store.ts</code>.
+            The switch is intentionally not a per-request setting.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Mode</th><th>When</th><th>Auth</th><th>Persistence</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>Local development</strong></td>
+                  <td><code>NODE_ENV=development</code> and <code>DEV_STORE</code> is not <code>mongo</code></td>
+                  <td>Automatic credentials provider with a localStorage test account</td>
+                  <td><code>web/.data/dev-db.json</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Dev against Mongo</strong></td>
+                  <td><code>NODE_ENV=development</code> and <code>DEV_STORE=mongo</code></td>
+                  <td>Dev credentials provider</td>
+                  <td>MongoDB using <code>MONGODB_URI</code> / <code>MONGODB_DB</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Production</strong></td>
+                  <td><code>next build</code> / <code>next start</code></td>
+                  <td>Microsoft Entra ID only</td>
+                  <td>MongoDB</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout warn">
+            <div class="callout-icon" aria-hidden="true">!</div>
+            <div class="callout-body">
+              <span class="callout-title">Production aliases</span>
+              <p>
+                <code>next.config.ts</code> replaces the local JSON store and the dev login panel
+                with no-op modules during production builds. The local store also refuses to run
+                when <code>NODE_ENV</code> is not <code>development</code>.
+              </p>
+            </div>
+          </div>
+
+          <h2 id="request-lifecycle">Request lifecycle</h2>
+          <div class="flow">
+            <div class="flow-row">
+              <div class="flow-node"><strong>1 · Proxy</strong><span>Security headers, client IP, fixed-window rate limit</span></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-node"><strong>2 · Route</strong><span>App Router server component or server action</span></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-node"><strong>3 · Session</strong><span><code>getCurrentTeacher()</code> resolves Auth.js session</span></div>
+            </div>
+            <div class="flow-row">
+              <div class="flow-node"><strong>4 · Store</strong><span>Teacher-scoped query or mutation through <code>@/lib/store</code></span></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-node"><strong>5 · Backend</strong><span>MongoDB or local JSON implementation</span></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-node"><strong>6 · Render</strong><span>Server-rendered HTML plus small client islands</span></div>
+            </div>
+          </div>
+          <p>
+            Server actions that modify data call <code>revalidatePath()</code> before redirecting or
+            returning, so related pages see fresh data. Queries always include the current
+            teacher ID; there is no ambient “current tenant” left to chance.
+          </p>
+
+          <h2 id="rendering-model">Rendering model</h2>
+          <h3 id="server-components">Server components by default</h3>
+          <p>
+            Pages such as <code>/home</code>, <code>/roster</code>, <code>/reports</code>, and
+            <code>/student/[id]</code> are async server components. They read <code>searchParams</code>
+            or <code>params</code>, call the store, and render HTML. No client-side data fetching is
+            required for the initial screen.
+          </p>
+          <h3 id="client-islands">Client islands</h3>
+          <p>Only stateful or browser-dependent pieces opt into <code>"use client"</code>:</p>
+          <ul>
+            <li>The behavior entry form, which tracks the selected behaviors and note requirement.</li>
+            <li>The ZXing camera scanner and manual code entry.</li>
+            <li>The class switcher, dev login panel, copy buttons, print button, and navigation.</li>
+            <li>The bulk import textarea, which parses rows locally for a live preview.</li>
+          </ul>
+          <h3 id="server-actions">Server actions</h3>
+          <p>
+            Forms post directly to actions in <code>web/src/app/actions.ts</code> or
+            <code>web/src/app/login/actions.ts</code>. Actions validate input, perform the mutation,
+            revalidate affected routes, and either redirect or return a typed state object for
+            inline errors.
+          </p>
+
+          <h2 id="backend-abstraction">Backend abstraction</h2>
+          <p>
+            <code>web/src/lib/store.ts</code> imports both implementations and exports the selected
+            one. The Mongo implementation (<code>db.ts</code>) and JSON implementation
+            (<code>db-local.ts</code>) share the same function signatures, so pages never import a
+            concrete backend.
+          </p>
+          <div class="tree"><strong>web/src/lib/</strong>
+├── store.ts          <span>backend selection + stable re-exports</span>
+├── db.ts             <span>MongoDB documents, indexes, aggregations</span>
+├── db-local.ts       <span>JSON file store with the same API</span>
+├── db-local.prod.ts  <span>production alias: exports nothing</span>
+├── types.ts          <span>serializable domain contract</span>
+└── qr.ts, gradebook.ts, date-range.ts, …</div>
+          <p>
+            The local store caches the whole JSON document in memory and serializes reads and
+            writes with a promise lock. It is deliberately simple: one process, one file, no
+            multi-instance safety. That is acceptable because it never runs in production.
+          </p>
+
+          <h2 id="key-flows">Key flows</h2>
+          <h3 id="flow-entry">Save a behavior entry</h3>
+          <ol class="steps">
+            <li><strong>Student profile renders</strong><p><code>/student/[id]</code> loads the student, class, behaviors, settings, and recent history.</p></li>
+            <li><strong>Teacher selects behaviors</strong><p>The client form tracks IDs and shows whether the current selection requires a note.</p></li>
+            <li><strong>Action validates</strong><p><code>saveIncidentAction</code> checks session, enrollment, selection, note rules, and severity settings.</p></li>
+            <li><strong>Incident is snapshotted</strong><p>The store writes the chosen labels, tones, and icons into the incident so later behavior edits do not rewrite history.</p></li>
+            <li><strong>Home refreshes</strong><p>The action revalidates Home, Roster, and the student page, then redirects to <code>/home?saved=1</code>.</p></li>
+          </ol>
+          <h3 id="flow-scan">Resolve a scanned code</h3>
+          <ol class="steps">
+            <li><strong>Code arrives</strong><p>Camera scan, manual entry, or a printed <code>/s/&lt;token&gt;</code> link.</p></li>
+            <li><strong>Payload is reduced</strong><p>Legacy <code>ot://student/…</code>, <code>?code=</code>, and <code>/s/</code> forms all normalize to one token or student ID.</p></li>
+            <li><strong>Teacher-scoped lookup</strong><p>The store matches <code>qrToken</code> or <code>externalIdLower</code> only for the signed-in teacher.</p></li>
+            <li><strong>Class is selected</strong><p>If the student belongs to a different active class, the teacher's selection switches to it.</p></li>
+            <li><strong>Redirect to profile</strong><p>The app navigates to the student form; unknown codes fall back to scan or login.</p></li>
+          </ol>
+
+          <h2 id="design-decisions">Design decisions</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Decision</th><th>Why</th><th>Tradeoff</th></tr></thead>
+              <tbody>
+                <tr><td>Store façade with two backends</td><td>Fast local development without MongoDB while keeping production behavior identical.</td><td>Both implementations must stay in sync; changes need two edits and parity checks.</td></tr>
+                <tr><td>JWT sessions, no Auth.js adapter</td><td>No extra collection; teacher records are created lazily from the session email.</td><td>Session revocation is limited to token expiry and provider sign-out.</td></tr>
+                <tr><td>Embedded class membership</td><td>Roster queries avoid a join collection and the data volume is small.</td><td>Deleting a class requires cleanup of each student document.</td></tr>
+                <tr><td>Behavior snapshots in incidents</td><td>Historical reports stay stable when the vocabulary changes.</td><td>Stored incidents are slightly denormalized and larger.</td></tr>
+                <tr><td>Opaque QR tokens</td><td>Printed cards do not expose names or student IDs.</td><td>Tokens need rotation and revocation before broad deployment.</td></tr>
+                <tr><td>In-memory rate limiter</td><td>Works on a single Railway instance with no external service.</td><td>Counters reset on restart and are not shared across instances.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="constraints">Constraints and boundaries</h2>
+          <ul>
+            <li><strong>One teacher account per email.</strong> The teacher document is keyed by normalized email, and every query filters by that ID.</li>
+            <li><strong>One active class at a time</strong> for the dashboard, roster, and reports. Class switching is persisted on the teacher record.</li>
+            <li><strong>No background jobs.</strong> Reports and aggregations run inside the request; the data volume is intentionally small.</li>
+            <li><strong>No offline mode yet.</strong> The scanner and forms require a network connection to the app server.</li>
+            <li><strong>No app-level roles.</strong> Any account in the configured Entra tenant can create classes; authorization is teacher-owned data, not role-based.</li>
+          </ul>
+
+          <nav class="pager" aria-label="Pagination">
+            <a href="index.html"><span>Previous</span><strong>← Overview</strong></a>
+            <a class="next" href="development.html"><span>Next</span><strong>Local development →</strong></a>
+          </nav>
+        </article>
+        <aside class="toc" data-toc aria-label="On this page"></aside>
+      </div>
+    </main>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

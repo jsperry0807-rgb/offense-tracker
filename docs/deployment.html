@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deployment · Offense Tracker Docs</title>
+  <meta name="description" content="Deploy the Offense Tracker app to Railway and this documentation site to GitHub Pages, including Atlas, Entra ID, environment variables, and checklists.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-mark">OT</span>
+          <span><strong>Offense Tracker</strong><small>Documentation</small></span>
+        </a>
+        <button class="search-trigger" type="button" data-open-search>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          Search docs
+          <kbd>Ctrl K</kbd>
+        </button>
+        <nav class="nav" aria-label="Documentation">
+          <p class="nav-label">Getting started</p>
+          <a href="index.html"><span class="nav-dot"></span>Overview</a>
+          <a href="architecture.html"><span class="nav-dot"></span>Architecture</a>
+          <a href="development.html"><span class="nav-dot"></span>Local development</a>
+          <p class="nav-label">Product</p>
+          <a href="application.html"><span class="nav-dot"></span>Routes &amp; flows</a>
+          <a href="data-model.html"><span class="nav-dot"></span>Data model</a>
+          <a href="server-actions.html"><span class="nav-dot"></span>Server actions</a>
+          <a href="modules.html"><span class="nav-dot"></span>Library &amp; components</a>
+          <p class="nav-label">Operations</p>
+          <a href="security.html"><span class="nav-dot"></span>Security</a>
+          <a href="deployment.html"><span class="nav-dot"></span>Deployment</a>
+          <a href="prototype.html"><span class="nav-dot"></span>Prototype</a>
+          <a href="roadmap.html"><span class="nav-dot"></span>Roadmap</a>
+        </nav>
+        <div class="sidebar-footer">
+          <a href="https://github.com/jsperry0807-rgb/offense-tracker">↗ GitHub repository</a>
+          <p>Living documentation · updated December 2026</p>
+        </div>
+      </div>
+    </aside>
+    <div class="overlay" data-close-nav></div>
+    <main class="main" id="main">
+      <header class="topbar">
+        <button class="icon-button nav-toggle" type="button" data-toggle-nav aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a> / Deployment</div>
+        <div class="topbar-actions">
+          <button class="search-trigger" type="button" data-open-search><span class="search-icon" aria-hidden="true">⌕</span>Search<kbd>Ctrl K</kbd></button>
+          <button class="icon-button" type="button" data-toggle-theme aria-label="Toggle theme"><span data-theme-glyph aria-hidden="true">☾</span></button>
+          <a class="icon-button" href="https://github.com/jsperry0807-rgb/offense-tracker" aria-label="GitHub repository" title="GitHub repository">GH</a>
+          <a class="icon-button" data-edit-link href="https://github.com/jsperry0807-rgb/offense-tracker" aria-label="Edit this page" title="Edit this page">✎</a>
+        </div>
+      </header>
+      <div class="content-wrap">
+        <article class="content">
+          <p class="eyebrow">Operations</p>
+          <h1>Deployment</h1>
+          <p class="lead">
+            Two independent deployments live in this repository: the Next.js app on Railway and
+            this documentation site on GitHub Pages. The app needs MongoDB Atlas and Microsoft
+            Entra ID; the docs site needs nothing but the static files.
+          </p>
+
+          <h2 id="github-pages">Documentation on GitHub Pages</h2>
+          <p>
+            The <code>docs/</code> directory is a static site. A GitHub Actions workflow uploads it
+            as a Pages artifact on every push to <code>main</code> that touches the site, and can
+            also be run manually.
+          </p>
+          <h3 id="pages-workflow">Workflow</h3>
+          <pre><code><span class="comment"># .github/workflows/pages.yml (summary)</span>
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    environment: github-pages
+    steps:
+      - checkout
+      - configure-pages
+      - upload-pages-artifact   <span class="comment">path: docs</span>
+      - deploy-pages</code></pre>
+          <h3 id="enable-pages">Enable Pages once</h3>
+          <ol class="steps">
+            <li><strong>Open repository settings</strong><p>Go to <strong>Settings → Pages</strong> in GitHub.</p></li>
+            <li><strong>Choose GitHub Actions</strong><p>Under <strong>Build and deployment → Source</strong>, select <strong>GitHub Actions</strong>.</p></li>
+            <li><strong>Run the workflow</strong><p>Push to <code>main</code>, or open <strong>Actions → Deploy documentation → Run workflow</strong>.</p></li>
+            <li><strong>Open the site</strong><p>The project site is served at <code>https://jsperry0807-rgb.github.io/offense-tracker/</code>.</p></li>
+          </ol>
+          <div class="callout info">
+            <div class="callout-icon" aria-hidden="true">i</div>
+            <div class="callout-body">
+              <span class="callout-title">No build step</span>
+              <p>
+                The site is committed as plain HTML/CSS/JS. The workflow only packages
+                <code>docs/</code>, so there are no Node dependencies, Jekyll processing, or
+                framework upgrades required to publish it. <code>docs/.nojekyll</code> keeps the
+                artifact safe if you later switch to branch-based publishing.
+              </p>
+            </div>
+          </div>
+          <h3 id="docs-custom-domain">Custom domain (optional)</h3>
+          <p>
+            Add a <code>CNAME</code> file in <code>docs/</code> and configure the domain in
+            <strong>Settings → Pages</strong>. GitHub Pages URLs are project-scoped, so all links in
+            the site are relative and continue to work under any origin or subpath.
+          </p>
+
+          <h2 id="railway">App on Railway</h2>
+          <p>
+            <code>web/</code> is the deployable service. Railway reads
+            <code>web/railway.json</code> when the service root is <code>web</code>; the root
+            <code>railway.json</code> delegates to the same steps if the service root stays at the
+            repository root.
+          </p>
+
+          <h3 id="atlas">1 · MongoDB Atlas</h3>
+          <ol class="steps">
+            <li><strong>Create a cluster and database user</strong><p>Use a dedicated user with access only to the app database.</p></li>
+            <li><strong>Allow Railway egress</strong><p>Add Railway's egress addresses to Atlas Network Access. A fictional-data pilot often starts with <code>0.0.0.0/0</code>; tighten before real data.</p></li>
+            <li><strong>Copy the connection string</strong><p>Include <code>retryWrites=true&amp;w=majority</code> and target the app database.</p></li>
+          </ol>
+
+          <h3 id="entra">2 · Microsoft Entra ID</h3>
+          <ol class="steps">
+            <li><strong>Register an app</strong><p>Follow <code>web/AUTH_SETUP.md</code> in the repository.</p></li>
+            <li><strong>Add the deployed callback</strong><p><code>https://&lt;your-domain&gt;/api/auth/callback/microsoft-entra-id</code></p></li>
+            <li><strong>Use the directory tenant issuer</strong><p><code>https://login.microsoftonline.com/&lt;directory-tenant-id&gt;/v2.0</code> — not <code>common</code>.</p></li>
+            <li><strong>Store the secret only in Railway</strong><p>Never commit the client secret.</p></li>
+          </ol>
+
+          <h3 id="railway-service">3 · Railway service</h3>
+          <ol class="steps">
+            <li><strong>Create a project from the repository</strong><p>Point the service at this repo.</p></li>
+            <li><strong>Set the root directory</strong><p><strong>Settings → Source → Root Directory</strong> → <code>web</code>.</p></li>
+            <li><strong>Configure variables</strong><p>Add the values in the next section.</p></li>
+            <li><strong>Deploy</strong><p>Railway installs with <code>npm ci</code>, builds with <code>npm run build</code>, starts with <code>npm run start</code>, and checks <code>/api/health</code>.</p></li>
+            <li><strong>Generate a public domain</strong><p>Set <code>AUTH_URL</code> to that HTTPS origin and redeploy.</p></li>
+          </ol>
+
+          <h3 id="railway-env">Environment variables</h3>
+          <pre><code>MONGODB_URI=mongodb+srv://user:password@cluster.mongodb.net/?retryWrites=true&amp;w=majority
+MONGODB_DB=offense_tracker
+AUTH_SECRET=&lt;32-byte random base64 value&gt;
+AUTH_TRUST_HOST=true
+AUTH_URL=https://&lt;your-domain&gt;.up.railway.app
+
+<span class="comment"># Optional: explicit origin for printed QR links</span>
+APP_URL=https://&lt;your-domain&gt;.up.railway.app
+
+<span class="comment"># Microsoft Entra ID</span>
+AUTH_MICROSOFT_ENTRA_ID_ID=&lt;application-client-id&gt;
+AUTH_MICROSOFT_ENTRA_ID_SECRET=&lt;client-secret-value&gt;
+AUTH_MICROSOFT_ENTRA_ID_ISSUER=https://login.microsoftonline.com/&lt;directory-tenant-id&gt;/v2.0</code></pre>
+          <p>
+            If the build selects a Node version older than 24, set
+            <code>NIXPACKS_NODE_VERSION=24</code>. The app’s <code>.nvmrc</code> pins 24 as well.
+          </p>
+
+          <h3 id="healthcheck">Healthcheck</h3>
+          <p>
+            <code>GET /api/health</code> is force-dynamic and calls the store's
+            <code>pingDatabase()</code>. It returns:
+          </p>
+          <pre><code>{ "ok": true, "database": "up" }      <span class="comment"># 200</span>
+{ "ok": false, "database": "down" }   <span class="comment"># 503</span></code></pre>
+          <p>
+            Railway restarts or marks the service unhealthy when the probe fails. Check MongoDB
+            network access and the connection string first.
+          </p>
+
+          <h2 id="post-deploy">Post-deploy checklist</h2>
+          <ul class="checklist">
+            <li>Set <code>AUTH_URL</code> to the final HTTPS origin and register the same callback in Entra.</li>
+            <li>Confirm <code>/api/health</code> returns 200 from the deployed domain.</li>
+            <li>Sign in with a district account and verify tenant restriction rejects another tenant.</li>
+            <li>Create a class, add students, scan a card, save an entry, and open Reports.</li>
+            <li>Print a QR card and confirm the encoded link opens the deployed domain.</li>
+            <li>Confirm the dev login panel is absent in the production build.</li>
+            <li>Check that MongoDB indexes were created on first connection.</li>
+            <li>Decide whether <code>APP_URL</code> is needed for the printed link origin.</li>
+            <li>Verify backups and retention settings in Atlas.</li>
+          </ul>
+
+          <h2 id="docs-workflow-details">Docs workflow details</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+              <tbody>
+                <tr><td><code>docs/index.html</code></td><td>Landing page and documentation map.</td></tr>
+                <tr><td><code>docs/*.html</code></td><td>Top-level guide and reference pages.</td></tr>
+                <tr><td><code>docs/assets/styles.css</code></td><td>Shared light/dark documentation theme.</td></tr>
+                <tr><td><code>docs/assets/docs.js</code></td><td>Theme, navigation, TOC, code copy, and search interactions.</td></tr>
+                <tr><td><code>docs/assets/theme.js</code></td><td>Applies the saved theme before first paint.</td></tr>
+                <tr><td><code>docs/assets/search-index.json</code></td><td>Generated page and section search index.</td></tr>
+                <tr><td><code>docs/.nojekyll</code></td><td>Disables Jekyll processing for branch-based publishing.</td></tr>
+                <tr><td><code>.github/workflows/pages.yml</code></td><td>Packages and deploys the static site.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            To refresh search after editing pages, run
+            <code>node scripts/build-docs-search.mjs</code> from the repository root. The Pages
+            workflow runs the same script before uploading, so the committed index is only a
+            convenience for local previews.
+          </p>
+
+          <h2 id="troubleshooting-deploy">Deployment troubleshooting</h2>
+          <h3 id="pages-404">Pages shows 404</h3>
+          <p>
+            Confirm the Pages source is <strong>GitHub Actions</strong>, the workflow completed,
+            and the artifact path is <code>docs</code>. The site root should load
+            <code>index.html</code>; the project URL ends with <code>/offense-tracker/</code>.
+          </p>
+          <h3 id="pages-styles">Docs load without styles</h3>
+          <p>
+            All asset links are relative. If you copied a page outside <code>docs/</code>, restore
+            it under the same directory so <code>assets/styles.css</code> resolves.
+          </p>
+          <h3 id="railway-build">Railway build uses Node 22</h3>
+          <p>
+            Set <code>NIXPACKS_NODE_VERSION=24</code> on the service. The app uses APIs that require
+            Node 24.
+          </p>
+          <h3 id="railway-auth">Auth redirects to the wrong host</h3>
+          <p>
+            Set <code>AUTH_URL</code> to the deployed origin and <code>AUTH_TRUST_HOST=true</code>.
+            Register the exact callback URL in Entra. For local QR testing while
+            <code>AUTH_URL</code> points at production, dev sign-in still stays on localhost.
+          </p>
+          <h3 id="railway-mongo">Healthcheck returns 503</h3>
+          <p>
+            Verify <code>MONGODB_URI</code>, the database user, and Atlas network access. The
+            server logs the underlying error from the health route.
+          </p>
+
+          <nav class="pager" aria-label="Pagination">
+            <a href="security.html"><span>Previous</span><strong>← Security</strong></a>
+            <a class="next" href="prototype.html"><span>Next</span><strong>Prototype →</strong></a>
+          </nav>
+        </article>
+        <aside class="toc" data-toc aria-label="On this page"></aside>
+      </div>
+    </main>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

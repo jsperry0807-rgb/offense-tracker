@@ -3,6 +3,12 @@ import type { ReactNode } from "react";
 import { PrimaryNav } from "@/components/primary-nav";
 import { getCurrentTeacher } from "@/lib/session";
 
+/**
+ * Authenticated app shell.
+ *
+ * Resolves the teacher once per request, redirects unauthenticated visitors,
+ * and renders the responsive navigation around every protected page.
+ */
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const teacher = await getCurrentTeacher();
   if (!teacher) redirect("/login");

@@ -1,37 +1,35 @@
 import { ArrowLeft, QrCode } from "lucide-react";
 import Link from "next/link";
-import QRCode from "qrcode";
 import { redirect } from "next/navigation";
 import { EmptyState } from "@/components/empty-state";
 import { PrintButton } from "@/components/print-button";
-import { getAppOrigin, studentQrUrl } from "@/lib/app-url";
 import { classLabel, classShort, nameOf } from "@/lib/format";
+import { studentQrDataUrl } from "@/lib/qr";
 import { getRoster, getSelectedClass } from "@/lib/store";
 import { getCurrentTeacher } from "@/lib/session";
 
+/** Page metadata for the printable QR sheet. */
 export const metadata = {
   title: "Print QR cards",
 };
 
+/**
+ * Printable sheet of QR cards for every student in the selected class.
+ *
+ * Each code is a short `/s/<token>` link that works with any camera app and
+ * opens the student's form after sign-in.
+ */
 export default async function PrintQrPage() {
   const teacher = await getCurrentTeacher();
   if (!teacher) redirect("/login");
   const classroom = await getSelectedClass(teacher.id);
   if (!classroom) redirect("/home");
 
-  const origin = await getAppOrigin();
   const roster = await getRoster(teacher.id, classroom.id);
   const cards = await Promise.all(
     roster.map(async (student) => ({
       student,
-      qr: await QRCode.toDataURL(
-        origin ? studentQrUrl(origin, student.qrToken) : `ot://student/${student.qrToken}`,
-        {
-          width: 320,
-          margin: 1,
-          errorCorrectionLevel: "M",
-        },
-      ),
+      qr: await studentQrDataUrl(student.qrToken),
     })),
   );
 

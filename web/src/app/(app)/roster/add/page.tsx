@@ -7,10 +7,12 @@ import { classLabel } from "@/lib/format";
 import { getClassCounts, getClasses, getSelectedClass } from "@/lib/store";
 import { getCurrentTeacher } from "@/lib/session";
 
+/** Page metadata for the bulk student importer. */
 export const metadata = {
   title: "Add students",
 };
 
+/** Bulk roster import page for the currently selected class. */
 export default async function AddStudentsPage() {
   const teacher = await getCurrentTeacher();
   if (!teacher) redirect("/login");

@@ -23,10 +23,18 @@ import {
 import { getClassCounts, getClasses, getDashboard, getSelectedClass } from "@/lib/store";
 import { getCurrentTeacher } from "@/lib/session";
 
+/** Page metadata for the dashboard. */
 export const metadata = {
   title: "Home",
 };
 
+/**
+ * Home dashboard for the selected class.
+ *
+ * Shows today's totals, the five latest entries, students logged today, and the
+ * active-class summary. If the teacher has no classes yet, an onboarding empty
+ * state links to class creation instead.
+ */
 export default async function HomePage({
   searchParams,
 }: {
@@ -220,6 +228,7 @@ export default async function HomePage({
   );
 }
 
+/** Compact metric card used for the dashboard totals. */
 function Stat({ value, label, accent = false }: { value: string | number; label: string; accent?: boolean }) {
   return (
     <div className="rounded-2xl border border-line bg-surface px-2 py-3 text-center">

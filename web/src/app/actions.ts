@@ -1,3 +1,14 @@
+/**
+ * Server actions used by client forms and server-rendered forms.
+ *
+ * Every action re-authenticates through `getCurrentTeacher()`; the proxy's rate
+ * limiter is not a substitute for ownership checks. Data access goes through
+ * `@/lib/store`, which picks the local JSON or Mongo backend at runtime.
+ *
+ * Actions that redirect throw on success, so any code after `redirect(...)` is
+ * unreachable. Actions bound to `useActionState` return a typed state object
+ * instead of redirecting when they need to show a validation message.
+ */
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -22,6 +33,7 @@ import { classLabel } from "@/lib/format";
 import { parseBulkStudents } from "@/lib/parse-students";
 import { getCurrentTeacher } from "@/lib/session";
 
+/** Create a class from the Settings → Add class form, then open the roster. */
 export async function createClassAction(formData: FormData) {
   const teacher = await getCurrentTeacher();
   if (!teacher) throw new Error("Unauthorized");
@@ -41,6 +53,7 @@ export async function createClassAction(formData: FormData) {
   redirect("/roster");
 }
 
+/** Save edits to a class from the edit page. */
 export async function updateClassAction(formData: FormData) {
   const teacher = await getCurrentTeacher();
   if (!teacher) throw new Error("Unauthorized");
@@ -62,6 +75,7 @@ export async function updateClassAction(formData: FormData) {
   redirect("/settings");
 }
 
+/** Soft-delete a class so it can be restored from Settings. */
 export async function archiveClassAction(formData: FormData) {
   const teacher = await getCurrentTeacher();
   if (!teacher) throw new Error("Unauthorized");
@@ -74,6 +88,7 @@ export async function archiveClassAction(formData: FormData) {
   redirect("/settings");
 }
 
+/** Restore an archived class to the active list. */
 export async function restoreClassAction(formData: FormData) {
   const teacher = await getCurrentTeacher();
   if (!teacher) throw new Error("Unauthorized");
@@ -86,6 +101,7 @@ export async function restoreClassAction(formData: FormData) {
   redirect("/settings");
 }
 
+/** Permanently delete a class, including its membership and incidents. */
 export async function deleteClassAction(formData: FormData) {
   const teacher = await getCurrentTeacher();
   if (!teacher) throw new Error("Unauthorized");
@@ -98,11 +114,18 @@ export async function deleteClassAction(formData: FormData) {
   redirect("/settings");
 }
 
+/** Validation state returned by the student edit form. */
 export type StudentEditState = {
   ok: false;
   message: string;
 } | null;
 
+/**
+ * Save a student's name and external ID.
+ *
+ * Returns a message state for validation/conflict errors; on success it
+ * revalidates affected pages and redirects to the student profile.
+ */
 export async function updateStudentAction(
   _previous: StudentEditState,
   formData: FormData,
@@ -135,6 +158,7 @@ export async function updateStudentAction(
   redirect(`/student/${studentId}`);
 }
 
+/** Remove a student from the current class, deleting them if it was their last. */
 export async function removeStudentAction(formData: FormData) {
   const teacher = await getCurrentTeacher();
   if (!teacher) throw new Error("Unauthorized");
@@ -151,12 +175,14 @@ export async function removeStudentAction(formData: FormData) {
   redirect("/roster");
 }
 
+/** Result state for the bulk student importer, including per-line errors. */
 export type StudentImportState = {
   ok: boolean;
   message: string;
   details?: string[];
 } | null;
 
+/** Persist the teacher's current class when they use the class switcher. */
 export async function selectClassAction(formData: FormData) {
   const teacher = await getCurrentTeacher();
   if (!teacher) throw new Error("Unauthorized");
@@ -166,6 +192,13 @@ export async function selectClassAction(formData: FormData) {
   revalidatePath("/", "layout");
 }
 
+/**
+ * Validate and import pasted roster text into the selected class.
+ *
+ * Parsing happens before any write. Invalid lines are returned as details so
+ * the form can show them inline; successful imports report added/joined/skipped
+ * counts.
+ */
 export async function addStudentsAction(
   _previous: StudentImportState,
   formData: FormData,
@@ -206,10 +239,17 @@ export async function addStudentsAction(
   }
 }
 
+/** Result of resolving a scanned or manually entered code. */
 export type ScanResult =
   | { ok: true; href: string; name: string; classroom: string }
   | { ok: false; message: string };
 
+/**
+ * Resolve a scanned code to a student profile URL.
+ *
+ * Accepts QR tokens and student IDs (see `resolveScannedStudent`). Selecting the
+ * student's class is a side effect handled by the store.
+ */
 export async function resolveScanAction(code: string): Promise<ScanResult> {
   const teacher = await getCurrentTeacher();
   if (!teacher) return { ok: false, message: "Your session expired. Sign in again." };
@@ -229,11 +269,20 @@ export async function resolveScanAction(code: string): Promise<ScanResult> {
   };
 }
 
+/** Validation state returned by the behavior entry form. */
 export type IncidentFormState = {
   ok: false;
   message: string;
 } | null;
 
+/**
+ * Validate and save a behavior entry.
+ *
+ * Enforces enrollment, a non-empty behavior selection, and any note requirement
+ * (explicit `requiresNote` or the system "Other" option when enabled). Severity
+ * is only stored when settings expose it and the value is one of low/medium/
+ * high. On success it redirects to Home with a confirmation flag.
+ */
 export async function saveIncidentAction(
   _previous: IncidentFormState,
   formData: FormData,

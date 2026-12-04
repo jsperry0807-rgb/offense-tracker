@@ -1,3 +1,11 @@
+/**
+ * Static file server for the original single-page prototype.
+ *
+ * This is intentionally separate from the Next.js app in `web/`. It serves
+ * `prototype/` on `HOST`/`PORT` (defaults `127.0.0.1:4173`) for quick demos and
+ * design review. Only GET/HEAD are allowed, paths are confined to the prototype
+ * directory, and responses are never cached.
+ */
 'use strict';
 
 const http = require('node:http');
@@ -25,6 +33,14 @@ const MIME_TYPES = {
   '.webmanifest': 'application/manifest+json; charset=utf-8'
 };
 
+/**
+ * Write a complete response with baseline safety headers.
+ *
+ * @param {import('node:http').ServerResponse} res
+ * @param {number} status
+ * @param {string|Buffer} body
+ * @param {Record<string,string>} [headers]
+ */
 function send(res, status, body, headers = {}) {
   res.writeHead(status, {
     'Cache-Control': 'no-store',
@@ -35,6 +51,12 @@ function send(res, status, body, headers = {}) {
   res.end(body);
 }
 
+/**
+ * Request handler for the prototype server.
+ *
+ * Resolves the URL to a file under `ROOT`, rejects path traversal, and streams
+ * files with a MIME type and content length. HEAD requests return headers only.
+ */
 const server = http.createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     send(res, 405, 'Method not allowed', { Allow: 'GET, HEAD' });
@@ -86,6 +108,7 @@ server.listen(PORT, HOST, () => {
   console.log('Press Ctrl+C to stop.');
 });
 
+/** Close the HTTP server cleanly on Ctrl+C or a platform shutdown signal. */
 function shutdown() {
   server.close(() => process.exit(0));
 }

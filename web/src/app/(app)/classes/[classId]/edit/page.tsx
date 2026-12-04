@@ -11,10 +11,12 @@ import { getClass } from "@/lib/store";
 import { classLabel } from "@/lib/format";
 import { getCurrentTeacher } from "@/lib/session";
 
+/** Page metadata for the class-edit screen. */
 export const metadata = {
   title: "Edit class",
 };
 
+/** Class edit page with save, archive, and permanent delete controls. */
 export default async function EditClassPage({
   params,
   searchParams,

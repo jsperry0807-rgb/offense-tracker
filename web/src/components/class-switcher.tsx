@@ -6,6 +6,12 @@ import { selectClassAction } from "@/app/actions";
 import { classLabel } from "@/lib/format";
 import type { Classroom } from "@/lib/types";
 
+/**
+ * Compact select control for switching the teacher's active class.
+ *
+ * Submits the form immediately on change. Options include the student count so
+ * the teacher can tell classes apart at a glance.
+ */
 export function ClassSwitcher({
   classes,
   activeId,

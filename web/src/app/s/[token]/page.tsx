@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { resolveScannedStudent } from "@/lib/store";
 import { getCurrentTeacher } from "@/lib/session";
 
+/** Page metadata for the QR short-link landing route. */
 export const metadata = {
   title: "Student QR link",
 };

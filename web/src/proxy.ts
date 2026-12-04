@@ -1,8 +1,20 @@
+/**
+ * Edge/proxy entry point for the app.
+ *
+ * Responsibilities:
+ * - attach security headers to every response;
+ * - rate-limit general routes and the more sensitive Auth.js routes;
+ * - skip static assets, platform healthchecks, and speculative prefetches.
+ *
+ * Rate limiting is in-memory (see `lib/rate-limit.ts`), so it is suitable for a
+ * single-instance pilot rather than a horizontally scaled deployment.
+ */
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { checkRateLimit, type RateLimitResult } from "@/lib/rate-limit";
 import { SECURITY_HEADERS } from "@/lib/security-headers";
 
+/** Read a positive integer environment override, falling back when invalid. */
 function intFromEnv(name: string, fallback: number) {
   const parsed = Number(process.env[name]);
   return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
@@ -16,6 +28,13 @@ const APP_WINDOW_MS = intFromEnv("RATE_LIMIT_WINDOW_MS", 60_000);
 const AUTH_LIMIT = intFromEnv("AUTH_RATE_LIMIT_MAX", 60);
 const AUTH_WINDOW_MS = intFromEnv("AUTH_RATE_LIMIT_WINDOW_MS", 5 * 60_000);
 
+/**
+ * Best-effort client IP used as the rate-limit key.
+ *
+ * Railway and most reverse proxies set `X-Forwarded-For`. If the app is ever
+ * exposed directly, untrusted clients can spoof this header; put it behind a
+ * proxy that overwrites the header before relying on it.
+ */
 function clientAddress(request: NextRequest) {
   // Railway and most reverse proxies set X-Forwarded-For. If the app is ever
   // exposed directly, untrusted clients can spoof this header; put it behind a
@@ -31,6 +50,10 @@ function clientAddress(request: NextRequest) {
   );
 }
 
+/**
+ * Apply security headers to a response and, when available, standard
+ * `RateLimit-*` headers for clients that want to back off proactively.
+ */
 function withResponseHeaders(response: NextResponse, result?: RateLimitResult) {
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
     response.headers.set(key, value);
@@ -48,6 +71,11 @@ function withResponseHeaders(response: NextResponse, result?: RateLimitResult) {
   return response;
 }
 
+/**
+ * Handle one request: pass healthchecks and prefetches through untouched, then
+ * enforce the appropriate rate-limit bucket. Rejections return a plain-text 429
+ * with `Retry-After` so both browsers and scripts can recover.
+ */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -89,6 +117,11 @@ export function proxy(request: NextRequest) {
   return withResponseHeaders(NextResponse.next(), result);
 }
 
+/**
+ * Proxy matcher: every route except build assets and static files.
+ *
+ * Server actions POST to their page route, so they remain covered.
+ */
 export const config = {
   matcher: [
     // Apply to every route except build assets and static files. Server actions

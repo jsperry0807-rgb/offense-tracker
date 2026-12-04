@@ -8,6 +8,17 @@ import { resolveScanAction } from "@/app/actions";
 
 type ScanStatus = "idle" | "starting" | "live" | "resolving" | "error";
 
+/**
+ * Camera-based QR/ID scanner with a manual code fallback.
+ *
+ * ZXing is imported lazily so it is not part of the initial bundle. Scans are
+ * debounced to avoid resolving the same code repeatedly, and only one resolution
+ * runs at a time. On success the router navigates to the student profile; on
+ * failure the camera stops and a readable message is shown.
+ *
+ * Camera access requires HTTPS or localhost, so the manual input remains the
+ * reliable fallback.
+ */
 export function ScanCamera() {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -28,6 +39,7 @@ export function ScanCamera() {
     };
   }, []);
 
+  /** Stop any active scanner and optionally set the next UI status. */
   function stopCamera(nextStatus: ScanStatus = "idle") {
     controlsRef.current?.stop();
     controlsRef.current = null;
@@ -37,6 +49,12 @@ export function ScanCamera() {
     setStatus(nextStatus);
   }
 
+  /**
+   * Resolve one code through the server action and navigate on success.
+   *
+   * `handlingRef` prevents a second decode from resolving while the first is
+   * still in flight. Failures stop the camera so the message stays visible.
+   */
   async function resolveCode(code: string) {
     const cleaned = code.trim();
     if (!cleaned || handlingRef.current) return;
@@ -61,6 +79,12 @@ export function ScanCamera() {
     }
   }
 
+  /**
+   * Request the rear camera and start ZXing decoding.
+   *
+   * The library is loaded on demand. Decodes are throttled to one every few
+   * seconds, and permission/startup failures fall back to the manual code box.
+   */
   async function startCamera() {
     if (controlsRef.current) return;
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -106,6 +130,7 @@ export function ScanCamera() {
     }
   }
 
+  /** Toggle the device torch when the camera track exposes that control. */
   async function toggleTorch() {
     const controls = controlsRef.current;
     if (!controls?.switchTorch) return;
@@ -118,6 +143,7 @@ export function ScanCamera() {
     }
   }
 
+  /** Submit the typed code through the same resolver as camera scans. */
   async function submitManual(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     await resolveCode(manual);

@@ -1,3 +1,16 @@
+/**
+ * Auth.js configuration for the teacher app.
+ *
+ * Two providers are possible:
+ * - Microsoft Entra ID, used in deployed builds and whenever the three
+ *   `AUTH_MICROSOFT_ENTRA_ID_*` variables are present;
+ * - a credentials provider for local development, registered only when
+ *   `isDevAuthEnabled()` is true (`NODE_ENV === "development"`).
+ *
+ * Sessions are JWTs because there is no Auth.js database adapter; the token
+ * carries the teacher's email/name, which `getCurrentTeacher()` turns into a
+ * store record on demand.
+ */
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
@@ -8,6 +21,8 @@ import { isDevAuthEnabled } from "@/lib/dev-auth";
 const microsoft = getMicrosoftAuthStatus();
 const providers = [];
 
+// Microsoft is optional in development so `npm run dev` works without an Entra
+// app registration. Production should set all three variables.
 if (microsoft.configured) {
   providers.push(
     MicrosoftEntraID({
@@ -31,6 +46,8 @@ if (microsoft.configured) {
   );
 }
 
+// The development credentials provider is compiled in only for dev servers and
+// re-checks the flag at request time as defense in depth.
 if (isDevAuthEnabled()) {
   providers.push(
     Credentials({
@@ -52,6 +69,12 @@ if (isDevAuthEnabled()) {
   );
 }
 
+/**
+ * Auth.js route handlers and helpers exported for server components.
+ *
+ * `handlers` is mounted by the catch-all API route; `auth` reads the session;
+ * `signIn`/`signOut` are used by server actions.
+ */
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers,
   trustHost: true,
@@ -68,6 +91,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   // cookies. Production builds always use secure cookies.
   useSecureCookies: process.env.NODE_ENV === "production",
   callbacks: {
+    /**
+     * Reject dev sign-ins outside development and enforce the configured
+     * Microsoft tenant. A profile must expose at least one usable email claim.
+     */
     async signIn({ account, profile }) {
       if (account?.provider === "dev") return isDevAuthEnabled();
       if (account?.provider !== "microsoft-entra-id") return true;
@@ -87,6 +114,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           microsoftProfile.upn,
       );
     },
+    /** Copy the teacher identity and provider onto the JWT. */
     async jwt({ token, user, account }) {
       if (user) {
         token.teacherEmail = user.email;
@@ -95,6 +123,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (account?.provider) token.authProvider = account.provider;
       return token;
     },
+    /** Expose the stored teacher identity on the session object. */
     async session({ session, token }) {
       if (session.user) {
         // Defense in depth: a dev-issued JWT must never authenticate a

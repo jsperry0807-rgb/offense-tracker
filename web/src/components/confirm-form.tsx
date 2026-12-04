@@ -2,6 +2,12 @@
 
 import type { ReactNode } from "react";
 
+/**
+ * Small form wrapper that asks for confirmation before submitting.
+ *
+ * Used for archive/delete/remove actions where a mis-tap would be costly.
+ * Hidden fields are rendered from `hidden` so callers can pass IDs declaratively.
+ */
 export function ConfirmForm({
   action,
   confirmMessage,

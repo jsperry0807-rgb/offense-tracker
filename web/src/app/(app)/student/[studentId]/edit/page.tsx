@@ -9,10 +9,12 @@ import { getStudent, getStudentClass } from "@/lib/store";
 import { classLabel, nameOf } from "@/lib/format";
 import { getCurrentTeacher } from "@/lib/session";
 
+/** Page metadata for the student edit screen. */
 export const metadata = {
   title: "Edit student",
 };
 
+/** Student edit page, including the remove-from-class control. */
 export default async function EditStudentPage({
   params,
 }: {

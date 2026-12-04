@@ -1,5 +1,11 @@
 import { initialsOf } from "@/lib/format";
 
+/**
+ * Circular initials avatar for teachers and students.
+ *
+ * `name` is split on the first space to build initials; colors are supplied by
+ * the store so the same student keeps a consistent avatar across pages.
+ */
 export function Avatar({
   name,
   color = "#6366f1",

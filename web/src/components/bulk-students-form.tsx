@@ -9,6 +9,13 @@ const EXAMPLE = `Maya Rodriguez, 100100001
 Ethan Chen, 100100002
 Jordan Lee, 900000001`;
 
+/**
+ * Paste-a-roster importer.
+ *
+ * Parses the textarea on every keystroke with the same parser the server uses,
+ * so the ready/issue/line counts and per-line errors match what will be saved.
+ * Submission is disabled until the text parses cleanly.
+ */
 export function BulkStudentsForm({ classId }: { classId: string }) {
   const [state, action, pending] = useActionState<StudentImportState, FormData>(
     addStudentsAction,

@@ -1,3 +1,10 @@
+/**
+ * Server actions for the login page.
+ *
+ * Both providers eventually redirect, but the dev path avoids Auth.js's
+ * redirect through `AUTH_URL` so local sign-in stays on localhost even when a
+ * developer points `AUTH_URL` at the deployed origin for QR-card testing.
+ */
 "use server";
 
 import { cookies } from "next/headers";
@@ -6,6 +13,12 @@ import { signIn, signOut } from "@/auth";
 import { normalizeDevAccount } from "@/lib/dev-account";
 import { DEV_SIGNED_OUT_COOKIE, isDevAuthEnabled } from "@/lib/dev-auth";
 
+/**
+ * Allow only same-origin, absolute-path redirects.
+ *
+ * Rejects protocol-relative values (`//evil.example`) and anything not starting
+ * with `/`, falling back to `/home` to avoid an open redirect.
+ */
 function safeRedirect(value: FormDataEntryValue | null) {
   if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) {
     return "/home";
@@ -13,6 +26,7 @@ function safeRedirect(value: FormDataEntryValue | null) {
   return value;
 }
 
+/** Start the Microsoft Entra ID sign-in flow. */
 export async function signInWithMicrosoft(formData: FormData) {
   await signIn("microsoft-entra-id", { redirectTo: safeRedirect(formData.get("next")) });
 }
@@ -48,6 +62,12 @@ export async function signInDev(formData: FormData) {
   redirect(redirectTo);
 }
 
+/**
+ * End the session and return to the login page.
+ *
+ * In development it also sets a cookie that suppresses automatic dev sign-in
+ * until the next explicit dev sign-in.
+ */
 export async function signOutAction() {
   if (isDevAuthEnabled()) {
     // Stop the login page from instantly signing the local test account back

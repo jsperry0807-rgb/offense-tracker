@@ -5,6 +5,13 @@ import { useActionState, useState } from "react";
 import { saveIncidentAction, type IncidentFormState } from "@/app/actions";
 import type { Behavior } from "@/lib/types";
 
+/**
+ * Behavior entry form shown on a student profile.
+ *
+ * The component keeps the selected behavior IDs and note in local state so it
+ * can immediately show the note requirement, severity controls, and disabled
+ * submit state. Hidden inputs post the selection to `saveIncidentAction`.
+ */
 export function BehaviorForm({
   classId,
   studentId,
@@ -149,6 +156,12 @@ export function BehaviorForm({
   );
 }
 
+/**
+ * Render one tone section of selectable behavior buttons.
+ *
+ * Returns `null` when the teacher has no behaviors for that tone. Buttons use
+ * `aria-pressed` so screen readers announce the current selection.
+ */
 function BehaviorGroup({
   title,
   behaviors,

@@ -1,0 +1,944 @@
+[
+  {
+    "title": "Offense Tracker Documentation",
+    "context": "Offense Tracker documentation",
+    "description": "Architecture, data model, security, setup, and deployment documentation for the Offense Tracker behavior logging app.",
+    "url": "index.html"
+  },
+  {
+    "title": "What is Offense Tracker?",
+    "context": "Offense Tracker Documentation",
+    "description": "",
+    "url": "index.html#what-is-it"
+  },
+  {
+    "title": "Documentation map",
+    "context": "Offense Tracker Documentation",
+    "description": "",
+    "url": "index.html#docs-map"
+  },
+  {
+    "title": "Quick start",
+    "context": "Offense Tracker Documentation",
+    "description": "",
+    "url": "index.html#quick-start"
+  },
+  {
+    "title": "System at a glance",
+    "context": "Offense Tracker Documentation",
+    "description": "",
+    "url": "index.html#at-a-glance"
+  },
+  {
+    "title": "Status summary",
+    "context": "Offense Tracker Documentation",
+    "description": "",
+    "url": "index.html#status"
+  },
+  {
+    "title": "Architecture",
+    "context": "Offense Tracker documentation",
+    "description": "How the Offense Tracker Next.js app is structured: rendering model, backend switch, request lifecycle, and design decisions.",
+    "url": "architecture.html"
+  },
+  {
+    "title": "Repository layout",
+    "context": "Architecture",
+    "description": "",
+    "url": "architecture.html#repository-layout"
+  },
+  {
+    "title": "Runtime modes",
+    "context": "Architecture",
+    "description": "",
+    "url": "architecture.html#runtime-modes"
+  },
+  {
+    "title": "Request lifecycle",
+    "context": "Architecture",
+    "description": "",
+    "url": "architecture.html#request-lifecycle"
+  },
+  {
+    "title": "Rendering model",
+    "context": "Architecture",
+    "description": "",
+    "url": "architecture.html#rendering-model"
+  },
+  {
+    "title": "Server components by default",
+    "context": "Architecture",
+    "description": "",
+    "url": "architecture.html#server-components"
+  },
+  {
+    "title": "Client islands",
+    "context": "Architecture",
+    "description": "",
+    "url": "architecture.html#client-islands"
+  },
+  {
+    "title": "Server actions",
+    "context": "Architecture",
+    "description": "",
+    "url": "architecture.html#server-actions"
+  },
+  {
+    "title": "Backend abstraction",
+    "context": "Architecture",
+    "description": "",
+    "url": "architecture.html#backend-abstraction"
+  },
+  {
+    "title": "Key flows",
+    "context": "Architecture",
+    "description": "",
+    "url": "architecture.html#key-flows"
+  },
+  {
+    "title": "Save a behavior entry",
+    "context": "Architecture",
+    "description": "",
+    "url": "architecture.html#flow-entry"
+  },
+  {
+    "title": "Resolve a scanned code",
+    "context": "Architecture",
+    "description": "",
+    "url": "architecture.html#flow-scan"
+  },
+  {
+    "title": "Design decisions",
+    "context": "Architecture",
+    "description": "",
+    "url": "architecture.html#design-decisions"
+  },
+  {
+    "title": "Constraints and boundaries",
+    "context": "Architecture",
+    "description": "",
+    "url": "architecture.html#constraints"
+  },
+  {
+    "title": "Local development",
+    "context": "Offense Tracker documentation",
+    "description": "Install and run Offense Tracker locally, understand the development JSON store and dev sign-in, and troubleshoot common setup issues.",
+    "url": "development.html"
+  },
+  {
+    "title": "Prerequisites",
+    "context": "Local development",
+    "description": "",
+    "url": "development.html#prerequisites"
+  },
+  {
+    "title": "Install and run",
+    "context": "Local development",
+    "description": "",
+    "url": "development.html#install"
+  },
+  {
+    "title": "Environment variables",
+    "context": "Local development",
+    "description": "",
+    "url": "development.html#environment"
+  },
+  {
+    "title": "Development sign-in",
+    "context": "Local development",
+    "description": "",
+    "url": "development.html#dev-sign-in"
+  },
+  {
+    "title": "Development JSON store",
+    "context": "Local development",
+    "description": "",
+    "url": "development.html#json-store"
+  },
+  {
+    "title": "Scripts",
+    "context": "Local development",
+    "description": "",
+    "url": "development.html#scripts"
+  },
+  {
+    "title": "Preview this documentation site",
+    "context": "Local development",
+    "description": "",
+    "url": "development.html#docs-preview"
+  },
+  {
+    "title": "Troubleshooting",
+    "context": "Local development",
+    "description": "",
+    "url": "development.html#troubleshooting"
+  },
+  {
+    "title": "Type or build errors after pulling changes",
+    "context": "Local development",
+    "description": "",
+    "url": "development.html#ts-errors"
+  },
+  {
+    "title": "Login fails with an invalid URL or wrong origin",
+    "context": "Local development",
+    "description": "",
+    "url": "development.html#auth-url"
+  },
+  {
+    "title": "Microsoft sign-in says the account is not allowed",
+    "context": "Local development",
+    "description": "",
+    "url": "development.html#tenant"
+  },
+  {
+    "title": "MongoDB connection fails",
+    "context": "Local development",
+    "description": "",
+    "url": "development.html#mongo"
+  },
+  {
+    "title": "Camera does not start",
+    "context": "Local development",
+    "description": "",
+    "url": "development.html#camera"
+  },
+  {
+    "title": "Port already in use",
+    "context": "Local development",
+    "description": "",
+    "url": "development.html#port"
+  },
+  {
+    "title": "Routes & flows",
+    "context": "Offense Tracker documentation",
+    "description": "Every Offense Tracker screen and workflow: login, dashboard, scanning, behavior entry, roster import, reports, gradebook copy, settings, and QR printing.",
+    "url": "application.html"
+  },
+  {
+    "title": "Route map",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#routes"
+  },
+  {
+    "title": "Login",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#login"
+  },
+  {
+    "title": "Dashboard",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#dashboard"
+  },
+  {
+    "title": "Scan and lookup",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#scan"
+  },
+  {
+    "title": "Accepted code formats",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#accepted-codes"
+  },
+  {
+    "title": "Student profile and entry form",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#student"
+  },
+  {
+    "title": "Behavior selection",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#behavior-selection"
+  },
+  {
+    "title": "Validation and saving",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#entry-validation"
+  },
+  {
+    "title": "Roster",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#roster"
+  },
+  {
+    "title": "Bulk roster import",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#bulk-import"
+  },
+  {
+    "title": "Import outcomes",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#import-outcomes"
+  },
+  {
+    "title": "Reports and gradebook copy",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#reports"
+  },
+  {
+    "title": "Gradebook format",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#gradebook-format"
+  },
+  {
+    "title": "Classes and settings",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#classes"
+  },
+  {
+    "title": "QR cards",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#qr-printing"
+  },
+  {
+    "title": "URL state and navigation",
+    "context": "Routes & flows",
+    "description": "",
+    "url": "application.html#url-state"
+  },
+  {
+    "title": "Data model",
+    "context": "Offense Tracker documentation",
+    "description": "Offense Tracker domain types, MongoDB collections, indexes, invariants, report aggregation, and the development JSON store.",
+    "url": "data-model.html"
+  },
+  {
+    "title": "Entity relationships",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#relationships"
+  },
+  {
+    "title": "Domain types",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#domain-types"
+  },
+  {
+    "title": "MongoDB collections",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#collections"
+  },
+  {
+    "title": "teachers",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#teachers-collection"
+  },
+  {
+    "title": "classes",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#classes-collection"
+  },
+  {
+    "title": "students",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#students-collection"
+  },
+  {
+    "title": "behaviors",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#behaviors-collection"
+  },
+  {
+    "title": "incidents",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#incidents-collection"
+  },
+  {
+    "title": "settings",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#settings-collection"
+  },
+  {
+    "title": "Indexes",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#indexes"
+  },
+  {
+    "title": "Invariants",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#invariants"
+  },
+  {
+    "title": "Dates and counting",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#dates"
+  },
+  {
+    "title": "Report aggregation",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#reports"
+  },
+  {
+    "title": "Development JSON store",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#local-store"
+  },
+  {
+    "title": "Deletion rules",
+    "context": "Data model",
+    "description": "",
+    "url": "data-model.html#deletion"
+  },
+  {
+    "title": "Server actions",
+    "context": "Offense Tracker documentation",
+    "description": "Reference for Offense Tracker server actions, validation rules, revalidation, redirects, and API routes.",
+    "url": "server-actions.html"
+  },
+  {
+    "title": "Action contract",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#contract"
+  },
+  {
+    "title": "Class actions",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#class-actions"
+  },
+  {
+    "title": "Student actions",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#student-actions"
+  },
+  {
+    "title": "addStudentsAction",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#add-students"
+  },
+  {
+    "title": "updateStudentAction",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#update-student"
+  },
+  {
+    "title": "removeStudentAction",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#remove-student"
+  },
+  {
+    "title": "Incident action",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#incident-action"
+  },
+  {
+    "title": "saveIncidentAction",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#save-incident"
+  },
+  {
+    "title": "Scan action",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#scan-action"
+  },
+  {
+    "title": "resolveScanAction",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#resolve-scan"
+  },
+  {
+    "title": "Authentication actions",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#login-actions"
+  },
+  {
+    "title": "Revalidation map",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#revalidation"
+  },
+  {
+    "title": "Error handling patterns",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#error-handling"
+  },
+  {
+    "title": "API routes",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#api-routes"
+  },
+  {
+    "title": "Adding an action",
+    "context": "Server actions",
+    "description": "",
+    "url": "server-actions.html#adding-actions"
+  },
+  {
+    "title": "Library & components",
+    "context": "Offense Tracker documentation",
+    "description": "Reference for Offense Tracker library modules and React components, including data access, formatting, parsing, QR, gradebook, and UI building blocks.",
+    "url": "modules.html"
+  },
+  {
+    "title": "Library modules",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#library"
+  },
+  {
+    "title": "Data access",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#store-modules"
+  },
+  {
+    "title": "store.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#store-ts"
+  },
+  {
+    "title": "db.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#db-ts"
+  },
+  {
+    "title": "db-local.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#db-local-ts"
+  },
+  {
+    "title": "Formatting and ranges",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#formatting"
+  },
+  {
+    "title": "format.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#format-ts"
+  },
+  {
+    "title": "date-range.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#date-range-ts"
+  },
+  {
+    "title": "parse-students.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#parse-students-ts"
+  },
+  {
+    "title": "gradebook.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#gradebook-ts"
+  },
+  {
+    "title": "QR and public links",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#qr-and-origin"
+  },
+  {
+    "title": "app-url.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#app-url-ts"
+  },
+  {
+    "title": "qr.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#qr-ts"
+  },
+  {
+    "title": "Auth and identity modules",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#auth-helpers"
+  },
+  {
+    "title": "session.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#session-ts"
+  },
+  {
+    "title": "auth-config.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#auth-config-ts"
+  },
+  {
+    "title": "dev-account.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#dev-account-ts"
+  },
+  {
+    "title": "dev-auth.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#dev-auth-ts"
+  },
+  {
+    "title": "Security modules",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#security-modules"
+  },
+  {
+    "title": "rate-limit.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#rate-limit-ts"
+  },
+  {
+    "title": "security-headers.ts",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#security-headers-ts"
+  },
+  {
+    "title": "React components",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#components"
+  },
+  {
+    "title": "Page-local helpers",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#page-helpers"
+  },
+  {
+    "title": "Conventions",
+    "context": "Library & components",
+    "description": "",
+    "url": "modules.html#conventions"
+  },
+  {
+    "title": "Security",
+    "context": "Offense Tracker documentation",
+    "description": "Offense Tracker security model: authentication, teacher scoping, dev bypass controls, QR privacy, rate limiting, headers, and production gaps.",
+    "url": "security.html"
+  },
+  {
+    "title": "Authentication",
+    "context": "Security",
+    "description": "",
+    "url": "security.html#authentication"
+  },
+  {
+    "title": "Tenant restriction",
+    "context": "Security",
+    "description": "",
+    "url": "security.html#tenant-restriction"
+  },
+  {
+    "title": "Sessions",
+    "context": "Security",
+    "description": "",
+    "url": "security.html#sessions"
+  },
+  {
+    "title": "Authorization and teacher scoping",
+    "context": "Security",
+    "description": "",
+    "url": "security.html#authorization"
+  },
+  {
+    "title": "Development bypass safeguards",
+    "context": "Security",
+    "description": "",
+    "url": "security.html#dev-bypass"
+  },
+  {
+    "title": "QR privacy",
+    "context": "Security",
+    "description": "",
+    "url": "security.html#qr-privacy"
+  },
+  {
+    "title": "Rate limiting",
+    "context": "Security",
+    "description": "",
+    "url": "security.html#rate-limiting"
+  },
+  {
+    "title": "Security headers",
+    "context": "Security",
+    "description": "",
+    "url": "security.html#headers"
+  },
+  {
+    "title": "Redirect safety",
+    "context": "Security",
+    "description": "",
+    "url": "security.html#redirects"
+  },
+  {
+    "title": "Secrets and configuration",
+    "context": "Security",
+    "description": "",
+    "url": "security.html#secrets"
+  },
+  {
+    "title": "Browser and client considerations",
+    "context": "Security",
+    "description": "",
+    "url": "security.html#browser"
+  },
+  {
+    "title": "Known gaps",
+    "context": "Security",
+    "description": "",
+    "url": "security.html#known-gaps"
+  },
+  {
+    "title": "Before real data",
+    "context": "Security",
+    "description": "",
+    "url": "security.html#before-real-data"
+  },
+  {
+    "title": "Deployment",
+    "context": "Offense Tracker documentation",
+    "description": "Deploy the Offense Tracker app to Railway and this documentation site to GitHub Pages, including Atlas, Entra ID, environment variables, and checklists.",
+    "url": "deployment.html"
+  },
+  {
+    "title": "Documentation on GitHub Pages",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#github-pages"
+  },
+  {
+    "title": "Workflow",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#pages-workflow"
+  },
+  {
+    "title": "Enable Pages once",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#enable-pages"
+  },
+  {
+    "title": "Custom domain (optional)",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#docs-custom-domain"
+  },
+  {
+    "title": "App on Railway",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#railway"
+  },
+  {
+    "title": "1 · MongoDB Atlas",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#atlas"
+  },
+  {
+    "title": "2 · Microsoft Entra ID",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#entra"
+  },
+  {
+    "title": "3 · Railway service",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#railway-service"
+  },
+  {
+    "title": "Environment variables",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#railway-env"
+  },
+  {
+    "title": "Healthcheck",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#healthcheck"
+  },
+  {
+    "title": "Post-deploy checklist",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#post-deploy"
+  },
+  {
+    "title": "Docs workflow details",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#docs-workflow-details"
+  },
+  {
+    "title": "Deployment troubleshooting",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#troubleshooting-deploy"
+  },
+  {
+    "title": "Pages shows 404",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#pages-404"
+  },
+  {
+    "title": "Docs load without styles",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#pages-styles"
+  },
+  {
+    "title": "Railway build uses Node 22",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#railway-build"
+  },
+  {
+    "title": "Auth redirects to the wrong host",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#railway-auth"
+  },
+  {
+    "title": "Healthcheck returns 503",
+    "context": "Deployment",
+    "description": "",
+    "url": "deployment.html#railway-mongo"
+  },
+  {
+    "title": "Prototype",
+    "context": "Offense Tracker documentation",
+    "description": "The Offense Tracker phase 0 prototype: how to run it, how its hash router and localStorage state work, and how it differs from the production app.",
+    "url": "prototype.html"
+  },
+  {
+    "title": "Run the prototype",
+    "context": "Prototype",
+    "description": "",
+    "url": "prototype.html#run"
+  },
+  {
+    "title": "How it works",
+    "context": "Prototype",
+    "description": "",
+    "url": "prototype.html#architecture"
+  },
+  {
+    "title": "Prototype feature set",
+    "context": "Prototype",
+    "description": "",
+    "url": "prototype.html#features"
+  },
+  {
+    "title": "How it differs from production",
+    "context": "Prototype",
+    "description": "",
+    "url": "prototype.html#differences"
+  },
+  {
+    "title": "Why keep it?",
+    "context": "Prototype",
+    "description": "",
+    "url": "prototype.html#keeping-it"
+  },
+  {
+    "title": "Reset the demo",
+    "context": "Prototype",
+    "description": "",
+    "url": "prototype.html#resetting"
+  },
+  {
+    "title": "Roadmap",
+    "context": "Offense Tracker documentation",
+    "description": "Offense Tracker status and roadmap: what is implemented, what is partial, and what must happen before a real pilot.",
+    "url": "roadmap.html"
+  },
+  {
+    "title": "Implemented",
+    "context": "Roadmap",
+    "description": "",
+    "url": "roadmap.html#implemented"
+  },
+  {
+    "title": "Partial",
+    "context": "Roadmap",
+    "description": "",
+    "url": "roadmap.html#partial"
+  },
+  {
+    "title": "Not started",
+    "context": "Roadmap",
+    "description": "",
+    "url": "roadmap.html#not-started"
+  },
+  {
+    "title": "Suggested next slices",
+    "context": "Roadmap",
+    "description": "",
+    "url": "roadmap.html#next-slices"
+  },
+  {
+    "title": "Production readiness checklist",
+    "context": "Roadmap",
+    "description": "",
+    "url": "roadmap.html#readiness"
+  },
+  {
+    "title": "Keeping documentation current",
+    "context": "Roadmap",
+    "description": "",
+    "url": "roadmap.html#updating-docs"
+  },
+  {
+    "title": "Feedback",
+    "context": "Roadmap",
+    "description": "",
+    "url": "roadmap.html#feedback"
+  }
+]

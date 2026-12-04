@@ -8,10 +8,12 @@ import { getArchivedClasses, getClassCounts, getClasses, getStats } from "@/lib/
 import { getCurrentTeacher } from "@/lib/session";
 import { signOutAction } from "@/app/login/actions";
 
+/** Page metadata for settings. */
 export const metadata = {
   title: "Settings",
 };
 
+/** Account settings: classes, archives, usage totals, and sign out. */
 export default async function SettingsPage() {
   const teacher = await getCurrentTeacher();
   if (!teacher) redirect("/login");
@@ -173,6 +175,7 @@ export default async function SettingsPage() {
   );
 }
 
+/** Compact account-total card used in the Settings summary row. */
 function Metric({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-2xl border border-line bg-surface px-2 py-3 text-center">

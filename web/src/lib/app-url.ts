@@ -3,7 +3,12 @@ import { headers } from "next/headers";
 const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
 const LOOPBACK = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])(?::\d+)?$/i;
 
-/** Accept `host`, `host:port`, or a full URL and return a bare origin. */
+/**
+ * Convert a configured host or URL into a bare origin.
+ *
+ * Values missing a scheme get `http` for loopback hosts and `https` otherwise,
+ * so both `APP_URL=myapp.up.railway.app` and a full URL work.
+ */
 function normalizeOrigin(raw: string | undefined): string | null {
   const value = raw?.trim();
   if (!value) return null;

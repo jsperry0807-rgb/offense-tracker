@@ -1,3 +1,9 @@
+/**
+ * Drop the entire MongoDB database (destructive).
+ *
+ * Run with `npm run db:reset -- --yes`. Refuses to run without the explicit
+ * `--yes` flag. The next sign-in recreates the teacher and default behaviors.
+ */
 import { existsSync } from "node:fs";
 import { MongoClient } from "mongodb";
 

@@ -7,15 +7,30 @@ import { getMicrosoftAuthStatus } from "@/lib/auth-config";
 import { DEV_SIGNED_OUT_COOKIE, isDevAuthEnabled } from "@/lib/dev-auth";
 import { signInWithMicrosoft } from "./actions";
 
+/** Page metadata for the login screen. */
 export const metadata = {
   title: "Sign in",
 };
 
+/**
+ * Validate and normalize the post-login destination.
+ *
+ * Only same-origin absolute paths are allowed, preventing an open redirect via
+ * `?next=` while still supporting deep links such as a scanned QR URL.
+ */
 function safeRedirect(value: string | undefined) {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return "/home";
   return value;
 }
 
+/**
+ * Login page with Microsoft sign-in and the optional local dev account.
+ *
+ * The layout renders feature copy on the left and the sign-in card on the
+ * right. If Microsoft auth is not configured and dev auth is unavailable, it
+ * explains which environment variables are missing instead of showing a broken
+ * button.
+ */
 export default async function LoginPage({
   searchParams,
 }: {
@@ -123,6 +138,7 @@ export default async function LoginPage({
   );
 }
 
+/** Feature row used in the login page's value proposition list. */
 function Feature({ icon: Icon, text }: { icon: typeof ScanLine; text: string }) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5">
@@ -132,6 +148,7 @@ function Feature({ icon: Icon, text }: { icon: typeof ScanLine; text: string }) 
   );
 }
 
+/** Four-square Microsoft logo drawn with CSS (no external asset needed). */
 function MicrosoftMark() {
   return (
     <span className="grid h-4 w-4 grid-cols-2 gap-[1px]" aria-hidden="true">

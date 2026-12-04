@@ -2,6 +2,7 @@
 
 import { Printer } from "lucide-react";
 
+/** Button that opens the browser print dialog for the current page. */
 export function PrintButton() {
   return (
     <button

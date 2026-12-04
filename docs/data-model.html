@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data model · Offense Tracker Docs</title>
+  <meta name="description" content="Offense Tracker domain types, MongoDB collections, indexes, invariants, report aggregation, and the development JSON store.">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-mark">OT</span>
+          <span><strong>Offense Tracker</strong><small>Documentation</small></span>
+        </a>
+        <button class="search-trigger" type="button" data-open-search>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          Search docs
+          <kbd>Ctrl K</kbd>
+        </button>
+        <nav class="nav" aria-label="Documentation">
+          <p class="nav-label">Getting started</p>
+          <a href="index.html"><span class="nav-dot"></span>Overview</a>
+          <a href="architecture.html"><span class="nav-dot"></span>Architecture</a>
+          <a href="development.html"><span class="nav-dot"></span>Local development</a>
+          <p class="nav-label">Product</p>
+          <a href="application.html"><span class="nav-dot"></span>Routes &amp; flows</a>
+          <a href="data-model.html"><span class="nav-dot"></span>Data model</a>
+          <a href="server-actions.html"><span class="nav-dot"></span>Server actions</a>
+          <a href="modules.html"><span class="nav-dot"></span>Library &amp; components</a>
+          <p class="nav-label">Operations</p>
+          <a href="security.html"><span class="nav-dot"></span>Security</a>
+          <a href="deployment.html"><span class="nav-dot"></span>Deployment</a>
+          <a href="prototype.html"><span class="nav-dot"></span>Prototype</a>
+          <a href="roadmap.html"><span class="nav-dot"></span>Roadmap</a>
+        </nav>
+        <div class="sidebar-footer">
+          <a href="https://github.com/jsperry0807-rgb/offense-tracker">↗ GitHub repository</a>
+          <p>Living documentation · updated December 2026</p>
+        </div>
+      </div>
+    </aside>
+    <div class="overlay" data-close-nav></div>
+    <main class="main" id="main">
+      <header class="topbar">
+        <button class="icon-button nav-toggle" type="button" data-toggle-nav aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumbs"><a href="index.html">Docs</a> / Data model</div>
+        <div class="topbar-actions">
+          <button class="search-trigger" type="button" data-open-search><span class="search-icon" aria-hidden="true">⌕</span>Search<kbd>Ctrl K</kbd></button>
+          <button class="icon-button" type="button" data-toggle-theme aria-label="Toggle theme"><span data-theme-glyph aria-hidden="true">☾</span></button>
+          <a class="icon-button" href="https://github.com/jsperry0807-rgb/offense-tracker" aria-label="GitHub repository" title="GitHub repository">GH</a>
+          <a class="icon-button" data-edit-link href="https://github.com/jsperry0807-rgb/offense-tracker" aria-label="Edit this page" title="Edit this page">✎</a>
+        </div>
+      </header>
+      <div class="content-wrap">
+        <article class="content">
+          <p class="eyebrow">Reference</p>
+          <h1>Data model</h1>
+          <p class="lead">
+            The domain contract is defined once in <code>web/src/lib/types.ts</code> and shared by
+            both data stores. Mongo documents add storage-only fields; the public API exposes only
+            serializable values.
+          </p>
+
+          <h2 id="relationships">Entity relationships</h2>
+          <div class="tree"><strong>teachers</strong>  _id = normalized email
+│   selectedClassId ──────────┐
+│                             │
+├──<strong>classes</strong>  teacherId          │
+│   │   archivedAt            │
+│   │                         │
+│   └──<strong>students</strong>  teacherId      │
+│       │   classIds[] ───────┘  <span>embedded membership</span>
+│       │   externalIdLower      <span>unique per teacher</span>
+│       │   qrToken              <span>globally unique</span>
+│       │
+│       └──<strong>incidents</strong>  teacherId, classId, studentId
+│           │   occurredAt
+│           └── behaviors[]      <span>snapshot: id, label, tone, icon</span>
+│
+├──<strong>behaviors</strong>  teacherId, sortOrder, active
+└──<strong>settings</strong>   _id = teacherId</div>
+
+          <h2 id="domain-types">Domain types</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Type</th><th>Purpose</th><th>Key fields</th></tr></thead>
+              <tbody>
+                <tr><td><code>Teacher</code></td><td>Signed-in account and selected class.</td><td><code>id</code> (email), <code>email</code>, <code>name</code>, <code>selectedClassId</code></td></tr>
+                <tr><td><code>Classroom</code></td><td>Teacher-owned class.</td><td><code>id</code>, <code>period</code>, <code>name</code>, <code>room</code>, <code>color</code>, <code>archivedAt</code></td></tr>
+                <tr><td><code>Student</code></td><td>Roster identity.</td><td><code>id</code>, names, <code>externalId</code>, <code>qrToken</code>, <code>color</code></td></tr>
+                <tr><td><code>RosterStudent</code></td><td>Student plus dated counts.</td><td><code>entries</code>, <code>positive</code>, <code>concern</code>, <code>lastAt</code></td></tr>
+                <tr><td><code>Behavior</code></td><td>Teacher vocabulary item.</td><td><code>label</code>, <code>tone</code>, <code>icon</code>, <code>system</code>, <code>requiresNote</code></td></tr>
+                <tr><td><code>Incident</code></td><td>One saved entry.</td><td><code>studentId</code>, <code>classId</code>, <code>occurredAt</code>, <code>note</code>, <code>severity</code>, <code>behaviors[]</code></td></tr>
+                <tr><td><code>DateWindow</code></td><td>Inclusive local-time range.</td><td><code>from</code>, <code>to</code></td></tr>
+                <tr><td><code>ReportData</code></td><td>One class report.</td><td><code>entries</code>, <code>students</code>, <code>positiveShare</code>, <code>behaviors[]</code>, <code>studentRows[]</code>, <code>log[]</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="collections">MongoDB collections</h2>
+          <h3 id="teachers-collection">teachers</h3>
+          <ul>
+            <li><code>_id</code> — normalized lower-case email. This makes first sign-in idempotent and unique.</li>
+            <li><code>email</code>, <code>name</code>, <code>selectedClassId</code>, <code>createdAt</code>.</li>
+            <li>Created lazily by <code>ensureTeacher()</code> on the first authenticated request.</li>
+          </ul>
+          <h3 id="classes-collection">classes</h3>
+          <ul>
+            <li><code>_id</code>, <code>teacherId</code>, <code>period</code>, <code>name</code>, <code>room</code>, <code>color</code>, <code>createdAt</code>.</li>
+            <li><code>archivedAt</code> is <code>null</code> for active classes and a date for archived ones.</li>
+          </ul>
+          <h3 id="students-collection">students</h3>
+          <ul>
+            <li><code>_id</code>, <code>teacherId</code>, names, <code>externalId</code>, <code>externalIdLower</code>, <code>qrToken</code>, <code>color</code>, <code>classIds[]</code>, <code>createdAt</code>.</li>
+            <li>Class membership is embedded; a student can belong to multiple classes owned by the same teacher.</li>
+            <li><code>qrToken</code> is an opaque UUID without hyphens; it never contains PII.</li>
+          </ul>
+          <h3 id="behaviors-collection">behaviors</h3>
+          <ul>
+            <li><code>_id</code>, <code>teacherId</code>, <code>label</code>, <code>tone</code>, <code>icon</code>, <code>active</code>, <code>system</code>, <code>requiresNote</code>, <code>sortOrder</code>.</li>
+            <li>Ten defaults are seeded per teacher; <code>Other</code> is the system option.</li>
+            <li>Only active behaviors are returned to the entry form.</li>
+          </ul>
+          <h3 id="incidents-collection">incidents</h3>
+          <ul>
+            <li><code>_id</code>, <code>teacherId</code>, <code>studentId</code>, <code>classId</code>, <code>occurredAt</code>, <code>note</code>, <code>severity</code>, <code>source</code>, <code>createdAt</code>.</li>
+            <li><code>behaviors[]</code> stores a snapshot of each selected behavior: ID, label, tone, and icon.</li>
+            <li><code>occurredAt</code> can differ from <code>createdAt</code> when an entry is backdated through the store API.</li>
+          </ul>
+          <h3 id="settings-collection">settings</h3>
+          <ul>
+            <li><code>_id</code> equals the teacher ID.</li>
+            <li><code>showSeverity</code>, <code>requireOtherNote</code>, <code>haptics</code>, <code>warnDuplicates</code>.</li>
+            <li>Defaults: severity hidden, Other note required, haptics on, duplicate warnings on.</li>
+          </ul>
+
+          <h2 id="indexes">Indexes</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Collection</th><th>Index</th><th>Reason</th></tr></thead>
+              <tbody>
+                <tr><td><code>teachers</code></td><td><code>{ email: 1 }</code> unique</td><td>Idempotent teacher creation by email.</td></tr>
+                <tr><td><code>classes</code></td><td><code>{ teacherId: 1, createdAt: 1 }</code></td><td>Stable class list order.</td></tr>
+                <tr><td><code>students</code></td><td><code>{ teacherId: 1, externalIdLower: 1 }</code> unique</td><td>Student IDs unique per teacher, case-insensitive.</td></tr>
+                <tr><td><code>students</code></td><td><code>{ qrToken: 1 }</code> unique</td><td>Global scan lookup by opaque token.</td></tr>
+                <tr><td><code>students</code></td><td><code>{ teacherId: 1, classIds: 1 }</code></td><td>Roster queries by class.</td></tr>
+                <tr><td><code>behaviors</code></td><td><code>{ teacherId: 1, sortOrder: 1 }</code></td><td>Ordered vocabulary.</td></tr>
+                <tr><td><code>incidents</code></td><td><code>{ teacherId: 1, classId: 1, occurredAt: -1 }</code></td><td>Class reports and latest entries.</td></tr>
+                <tr><td><code>incidents</code></td><td><code>{ teacherId: 1, studentId: 1, occurredAt: -1 }</code></td><td>Student history.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Index creation is idempotent and runs on the first connection for each server process.
+            A unique-index violation is caught and translated into a friendly conflict or a
+            re-read after an insert race.
+          </p>
+
+          <h2 id="invariants">Invariants</h2>
+          <ul class="checklist done">
+            <li>A teacher document is keyed by normalized email; one account per email.</li>
+            <li>Every class, student, behavior, incident, and settings document carries a <code>teacherId</code> filter at query time.</li>
+            <li>A student's <code>externalIdLower</code> is unique among that teacher's students.</li>
+            <li>A student's <code>qrToken</code> is unique across all students.</li>
+            <li>Class membership is stored in <code>classIds</code> and never inferred from incidents.</li>
+            <li>An incident stores behavior display fields at save time; vocabulary edits do not rewrite history.</li>
+            <li>Archiving a class never deletes its students or incidents.</li>
+            <li>Deleting a class removes membership and class incidents, and deletes students who would otherwise be orphaned.</li>
+          </ul>
+
+          <h2 id="dates">Dates and counting</h2>
+          <p>
+            Date windows are inclusive and use local server time. Reports resolve presets into
+            <code>from</code> (start of day) and <code>to</code> (end of day, 23:59:59.999).
+            Roster defaults to the trailing 30 days; reports default to 7 days when no range is
+            supplied.
+          </p>
+          <div class="callout info">
+            <div class="callout-icon" aria-hidden="true">i</div>
+            <div class="callout-body">
+              <span class="callout-title">Entries vs. behavior instances</span>
+              <p>
+                <code>entries</code> counts saved incidents. <code>positive</code>,
+                <code>concern</code>, and <code>positiveShare</code> count individual behaviors
+                inside those incidents. One entry with two concerns adds two to the concern total.
+              </p>
+            </div>
+          </div>
+
+          <h2 id="reports">Report aggregation</h2>
+          <p>
+            <code>getReport()</code> performs the same logical work in both stores: a summary, a
+            behavior-by-student breakdown, per-student entry counts, a chronological entry log, and
+            the positive share.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Output</th><th>Shape</th><th>Used by</th></tr></thead>
+              <tbody>
+                <tr><td><code>entries</code>, <code>students</code></td><td>Numbers</td><td>Summary tiles</td></tr>
+                <tr><td><code>positiveShare</code></td><td>Whole percentage</td><td>Summary tile</td></tr>
+                <tr><td><code>behaviors[]</code></td><td>Label, tone, count, student breakdown</td><td>Expandable behavior list</td></tr>
+                <tr><td><code>studentRows[]</code></td><td>Student plus entry count</td><td>Student list</td></tr>
+                <tr><td><code>log[]</code></td><td><code>ReportLogEntry</code>: student, time, note, behaviors</td><td>Gradebook text builder</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The report log is ordered oldest first and only includes students that still exist for
+            the teacher. <code>buildGradebookGroups()</code> filters out positive behaviors and
+            turns each remaining behavior into a dated line.
+          </p>
+
+          <h2 id="local-store">Development JSON store</h2>
+          <p>
+            <code>web/.data/dev-db.json</code> mirrors the collections as arrays under a versioned
+            root object:
+          </p>
+          <pre><code>{
+  <span class="key">"version"</span>: 1,
+  <span class="key">"teachers"</span>: [],
+  <span class="key">"classes"</span>: [],
+  <span class="key">"students"</span>: [],
+  <span class="key">"behaviors"</span>: [],
+  <span class="key">"incidents"</span>: [],
+  <span class="key">"settings"</span>: []
+}</code></pre>
+          <ul>
+            <li>The file is loaded once and cached in memory; reads and writes are serialized with a promise lock.</li>
+            <li><code>normalizeData()</code> repairs older files by adding missing arrays, <code>createdAt</code>, <code>archivedAt</code>, <code>externalIdLower</code>, and <code>classIds</code>.</li>
+            <li>Every mutation rewrites the whole file. That is fine for local development and intentionally not used in production.</li>
+            <li>Settings are written last during seeding and act as the completion marker.</li>
+          </ul>
+
+          <h2 id="deletion">Deletion rules</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Action</th><th>Data effects</th></tr></thead>
+              <tbody>
+                <tr><td>Remove student from class</td><td>Removes the class ID from membership. If no classes remain, deletes the student and all of their incidents.</td></tr>
+                <tr><td>Delete class</td><td>Deletes class, pulls membership, deletes class incidents. Students with no remaining class are deleted along with their incidents.</td></tr>
+                <tr><td>Archive class</td><td>Sets <code>archivedAt</code> only. Nothing else changes.</td></tr>
+                <tr><td>Restore class</td><td>Clears <code>archivedAt</code>. Membership and incidents were preserved.</td></tr>
+                <tr><td>Delete database</td><td><code>npm run db:reset -- --yes</code> drops the configured Mongo database. The next sign-in reseeds defaults.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="pager" aria-label="Pagination">
+            <a href="application.html"><span>Previous</span><strong>← Routes &amp; flows</strong></a>
+            <a class="next" href="server-actions.html"><span>Next</span><strong>Server actions →</strong></a>
+          </nav>
+        </article>
+        <aside class="toc" data-toc aria-label="On this page"></aside>
+      </div>
+    </main>
+  </div>
+  <script src="assets/docs.js"></script>
+</body>
+</html>
