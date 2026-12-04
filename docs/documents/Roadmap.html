@@ -1,0 +1,231 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Roadmap | Offense Tracker - v0.1.0</title><meta name="description" content="Documentation for Offense Tracker"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">Offense Tracker - v0.1.0</a>
+<div id="tsd-toolbar-links"><a href="https://github.com/jsperry0807-rgb/offense-tracker">GitHub</a><a href="https://jsperry0807-rgb.github.io/offense-tracker/">Live docs</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="" aria-current="page">Roadmap</a></li></ul></div>
+<div class="tsd-panel tsd-typography"><h1 id="roadmap" class="tsd-anchor-link">Roadmap<a href="#roadmap" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>The first production slice is complete enough to exercise the full teacher workflow with fictional data. It is explicitly not pilot-ready for real student records.</p>
+<p><strong>Current release status</strong></p>
+<p><strong>Design prototype + first production vertical slice.</strong> Use fictional data only. Security review, audit logging, retention, and tenant-scoped roles are still required before a district pilot.</p>
+<h2 id="implemented" class="tsd-anchor-link">Implemented<a href="#implemented" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li>Auth.js with Microsoft Entra ID and a development-only local account.</li>
+<li>Server-rendered app shell with responsive desktop sidebar and mobile bottom navigation.</li>
+<li>Home dashboard with selected-class context, today's stats, recent students, and latest entries.</li>
+<li>Teacher-created classes with switching, editing, archiving, restoring, and permanent deletion.</li>
+<li>Class-scoped roster with search, per-student editing, removal, and student history.</li>
+<li>Behavior entry form with multi-select Positive / Concern / Other, notes, severity, and server-side validation.</li>
+<li>Camera scanning with ZXing, manual code fallback, and cross-class resolution.</li>
+<li>Opaque QR tokens and printable class/single-student QR cards.</li>
+<li>Bulk roster import with live preview, validation, duplicate detection, and existing-student enrollment.</li>
+<li>Reports with preset and custom ranges, class filtering, expandable behavior breakdowns, per-student counts, and gradebook copy.</li>
+<li>Settings/account page, class lifecycle controls, and sign out.</li>
+<li>MongoDB persistence with indexes, default behaviors, and empty rosters/entries for new accounts.</li>
+<li>Development JSON store with full API parity and no database dependency.</li>
+<li>Security headers, proxy rate limiting, and production aliases for dev-only modules.</li>
+<li>TypeDoc-generated documentation site deployed with GitHub Pages.</li>
+</ul>
+<h2 id="partial" class="tsd-anchor-link">Partial<a href="#partial" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What exists</th>
+<th>What is missing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Behavior settings</td>
+<td>Seed vocabulary, system Other option, note flags, settings defaults.</td>
+<td>UI to add, edit, reorder, deactivate, or fix vocabulary per teacher.</td>
+</tr>
+<tr>
+<td>Reports</td>
+<td>Dated aggregation, behavior/student breakdowns, gradebook copy.</td>
+<td>CSV export, printable report layout, scheduled/emailed reports.</td>
+</tr>
+<tr>
+<td>Class model</td>
+<td>Create/edit/archive/restore/delete and selected class.</td>
+<td>Co-teachers, shared classes, department-level views, rosters imported from SIS.</td>
+</tr>
+<tr>
+<td>QR lifecycle</td>
+<td>Opaque tokens and printable cards.</td>
+<td>Token rotation, revocation, per-card audit, batch reprint tracking.</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>Entra OIDC, tenant restriction, JWT sessions.</td>
+<td>Role mapping, admin views, server-side session revocation, MFA policy documentation.</td>
+</tr>
+<tr>
+<td>Rate limiting</td>
+<td>Per-IP fixed window in the app process.</td>
+<td>Shared store (Redis/Upstash), per-account quotas, alerting.</td>
+</tr>
+<tr>
+<td>Audit</td>
+<td>Standard server logs and health endpoint.</td>
+<td>Immutable audit trail for sign-in, writes, deletions, exports, and access reviews.</td>
+</tr>
+<tr>
+<td>Data lifecycle</td>
+<td>Manual class/student/database deletion.</td>
+<td>Retention windows, purge jobs, legal hold, backup/restore drills.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="not-started" class="tsd-anchor-link">Not started<a href="#not-started" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li>PWA/offline entry queue and background sync.</li>
+<li>CSV/PDF export and printable reports.</li>
+<li>Parent/guardian communication or notification workflows.</li>
+<li>Multi-teacher collaboration, co-taught classes, and shared rosters.</li>
+<li>District SIS integration or roster sync.</li>
+<li>Behavior vocabulary management UI.</li>
+<li>Audit log viewer and admin console.</li>
+<li>Data retention configuration and purge automation.</li>
+<li>QR token rotation and revocation UI.</li>
+<li>Role-based access control (teacher, administrator, counselor, read-only).</li>
+<li>Accessibility audit and formal browser/device test matrix.</li>
+<li>Load, penetration, and security review.</li>
+</ul>
+<h2 id="suggested-next-slices" class="tsd-anchor-link">Suggested next slices<a href="#suggested-next-slices" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ol>
+<li>
+<p><strong>Behavior settings</strong></p>
+<p>Add a UI for the existing vocabulary model, including reorder, deactivate, and requires-note toggles. This unlocks real classroom customization.</p>
+</li>
+<li>
+<p><strong>Exports</strong></p>
+<p>Add CSV export and a print stylesheet for reports. Gradebook copy already covers the manual path.</p>
+</li>
+<li>
+<p><strong>Audit and retention</strong></p>
+<p>Introduce an append-only audit collection and a retention policy before any real data. This is a prerequisite, not a nice-to-have.</p>
+</li>
+<li>
+<p><strong>Roles and tenant scoping</strong></p>
+<p>Map Entra groups or app roles to teacher/admin capabilities and document the district access model.</p>
+</li>
+<li>
+<p><strong>QR lifecycle</strong></p>
+<p>Add token rotation/revocation and a reprint workflow for lost or damaged cards.</p>
+</li>
+<li>
+<p><strong>Offline support</strong></p>
+<p>Queue entries locally and sync when connectivity returns. This is especially valuable in classrooms with weak Wi-Fi.</p>
+</li>
+</ol>
+<h2 id="production-readiness-checklist" class="tsd-anchor-link">Production readiness checklist<a href="#production-readiness-checklist" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Status</th>
+<th>Owner / notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>District Entra tenant configured</td>
+<td>Pending</td>
+<td>IT / identity team</td>
+</tr>
+<tr>
+<td>Dev auth removed from deployed artifact</td>
+<td>Built in</td>
+<td>Verify after every release</td>
+</tr>
+<tr>
+<td>Roles and least privilege</td>
+<td>Not started</td>
+<td>Product + IT</td>
+</tr>
+<tr>
+<td>Audit logging</td>
+<td>Not started</td>
+<td>Engineering</td>
+</tr>
+<tr>
+<td>Retention and purge</td>
+<td>Not started</td>
+<td>District privacy office</td>
+</tr>
+<tr>
+<td>QR rotation/revocation</td>
+<td>Not started</td>
+<td>Engineering</td>
+</tr>
+<tr>
+<td>Backup and restore drill</td>
+<td>Not started</td>
+<td>Operations</td>
+</tr>
+<tr>
+<td>Security review / pen test</td>
+<td>Not started</td>
+<td>Security</td>
+</tr>
+<tr>
+<td>Accessibility review</td>
+<td>Not started</td>
+<td>Product</td>
+</tr>
+<tr>
+<td>FERPA/state privacy review</td>
+<td>Not started</td>
+<td>District counsel</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="Security.html#before-real-data">Security → Before real data</a> for the detailed list behind these gates.</p>
+<h2 id="keeping-documentation-current" class="tsd-anchor-link">Keeping documentation current<a href="#keeping-documentation-current" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li>Edit the relevant Markdown guide in <code>guides/</code>; TypeDoc renders it as a project document.</li>
+<li>Update the JSDoc comments in <code>web/src</code>; TypeDoc generates the API reference from them.</li>
+<li>Update <code>guides/roadmap.md</code> whenever a feature moves between implemented, partial, and not started.</li>
+<li>Update <code>guides/data-model.md</code> and <code>guides/server-actions.md</code> when a type, store function, or action changes.</li>
+<li>Run <code>npm run docs:build</code> from <code>web/</code> to preview, then push to <code>main</code>. The Pages workflow rebuilds and republishes the site automatically.</li>
+<li>Keep the repository README's status note aligned with this roadmap.</li>
+</ul>
+<h2 id="feedback" class="tsd-anchor-link">Feedback<a href="#feedback" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>File issues or suggestions in the <a href="https://github.com/jsperry0807-rgb/offense-tracker/issues">GitHub issue tracker</a>. For security concerns, avoid posting sensitive details publicly; contact the repository owner directly.</p>
+</div></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#roadmap"><span>Roadmap</span></a>
+<ul>
+<li><a href="#implemented"><span>Implemented</span></a></li>
+<li><a href="#partial"><span>Partial</span></a></li>
+<li><a href="#not-started"><span>Not started</span></a></li>
+<li><a href="#suggested-next-slices"><span>Suggested next slices</span></a></li>
+<li><a href="#production-readiness-checklist"><span>Production readiness checklist</span></a></li>
+<li><a href="#keeping-documentation-current"><span>Keeping documentation current</span></a></li>
+<li><a href="#feedback"><span>Feedback</span></a></li></ul></div></details></div>
+<div class="site-menu">
+<nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://github.com/jsperry0807-rgb/offense-tracker" class="tsd-nav-link">GitHub</a><a href="https://jsperry0807-rgb.github.io/offense-tracker/" class="tsd-nav-link">Live docs</a></nav>
+<nav class="tsd-navigation"><a href="../modules.html">Offense Tracker - v0.1.0</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>

@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "check": "tsc --noEmit",
+    "docs:build": "typedoc --options typedoc.json",
     "auth:check": "node scripts/check-auth.mjs",
     "db:check": "node scripts/check-db.mjs",
     "db:reset": "node scripts/reset-db.mjs",
@@ -32,6 +33,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
     "tailwindcss": "^4",
+    "typedoc": "^0.28.20",
     "typescript": "^5"
   },
   "engines": {

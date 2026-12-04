@@ -1,0 +1,294 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Data model | Offense Tracker - v0.1.0</title><meta name="description" content="Documentation for Offense Tracker"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">Offense Tracker - v0.1.0</a>
+<div id="tsd-toolbar-links"><a href="https://github.com/jsperry0807-rgb/offense-tracker">GitHub</a><a href="https://jsperry0807-rgb.github.io/offense-tracker/">Live docs</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="" aria-current="page">Data model</a></li></ul></div>
+<div class="tsd-panel tsd-typography"><h1 id="data-model" class="tsd-anchor-link">Data model<a href="#data-model" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>The domain contract is defined once in <code>web/src/lib/types.ts</code> and shared by both data stores. Mongo documents add storage-only fields; the public API exposes only serializable values.</p>
+<h2 id="entity-relationships" class="tsd-anchor-link">Entity relationships<a href="#entity-relationships" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<pre><code><span class="hl-3">teachers</span><span class="hl-0">  </span><span class="hl-3">_id</span><span class="hl-0"> = </span><span class="hl-3">normalized</span><span class="hl-0"> </span><span class="hl-3">email</span><br/><span class="hl-0">│   </span><span class="hl-3">selectedClassId</span><span class="hl-0"> ──────────┐</span><br/><span class="hl-0">│                             │</span><br/><span class="hl-0">├──</span><span class="hl-3">classes</span><span class="hl-0">  </span><span class="hl-3">teacherId</span><span class="hl-0">          │</span><br/><span class="hl-0">│   │   </span><span class="hl-3">archivedAt</span><span class="hl-0">            │</span><br/><span class="hl-0">│   │                         │</span><br/><span class="hl-0">│   └──</span><span class="hl-3">students</span><span class="hl-0">  </span><span class="hl-3">teacherId</span><span class="hl-0">      │</span><br/><span class="hl-0">│       │   </span><span class="hl-3">classIds</span><span class="hl-0">[] ───────┘  </span><span class="hl-3">embedded</span><span class="hl-0"> </span><span class="hl-3">membership</span><br/><span class="hl-0">│       │   </span><span class="hl-3">externalIdLower</span><span class="hl-0">      </span><span class="hl-3">unique</span><span class="hl-0"> </span><span class="hl-3">per</span><span class="hl-0"> </span><span class="hl-3">teacher</span><br/><span class="hl-0">│       │   </span><span class="hl-3">qrToken</span><span class="hl-0">              </span><span class="hl-3">globally</span><span class="hl-0"> </span><span class="hl-3">unique</span><br/><span class="hl-0">│       │</span><br/><span class="hl-0">│       └──</span><span class="hl-3">incidents</span><span class="hl-0">  </span><span class="hl-3">teacherId</span><span class="hl-0">, </span><span class="hl-3">classId</span><span class="hl-0">, </span><span class="hl-3">studentId</span><br/><span class="hl-0">│           │   </span><span class="hl-3">occurredAt</span><br/><span class="hl-0">│           └── </span><span class="hl-3">behaviors</span><span class="hl-0">[]      </span><span class="hl-7">snapshot</span><span class="hl-0">: </span><span class="hl-3">id</span><span class="hl-0">, </span><span class="hl-3">label</span><span class="hl-0">, </span><span class="hl-3">tone</span><span class="hl-0">, </span><span class="hl-3">icon</span><br/><span class="hl-0">│</span><br/><span class="hl-0">├──</span><span class="hl-3">behaviors</span><span class="hl-0">  </span><span class="hl-3">teacherId</span><span class="hl-0">, </span><span class="hl-3">sortOrder</span><span class="hl-0">, </span><span class="hl-3">active</span><br/><span class="hl-0">└──</span><span class="hl-3">settings</span><span class="hl-0">   </span><span class="hl-3">_id</span><span class="hl-0"> = </span><span class="hl-3">teacherId</span>
+</code><button>Copy</button></pre>
+
+<h2 id="domain-types" class="tsd-anchor-link">Domain types<a href="#domain-types" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Purpose</th>
+<th>Key fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Teacher</code></td>
+<td>Signed-in account and selected class.</td>
+<td><code>id</code> (email), <code>email</code>, <code>name</code>, <code>selectedClassId</code></td>
+</tr>
+<tr>
+<td><code>Classroom</code></td>
+<td>Teacher-owned class.</td>
+<td><code>id</code>, <code>period</code>, <code>name</code>, <code>room</code>, <code>color</code>, <code>archivedAt</code></td>
+</tr>
+<tr>
+<td><code>Student</code></td>
+<td>Roster identity.</td>
+<td><code>id</code>, names, <code>externalId</code>, <code>qrToken</code>, <code>color</code></td>
+</tr>
+<tr>
+<td><code>RosterStudent</code></td>
+<td>Student plus dated counts.</td>
+<td><code>entries</code>, <code>positive</code>, <code>concern</code>, <code>lastAt</code></td>
+</tr>
+<tr>
+<td><code>Behavior</code></td>
+<td>Teacher vocabulary item.</td>
+<td><code>label</code>, <code>tone</code>, <code>icon</code>, <code>system</code>, <code>requiresNote</code></td>
+</tr>
+<tr>
+<td><code>Incident</code></td>
+<td>One saved entry.</td>
+<td><code>studentId</code>, <code>classId</code>, <code>occurredAt</code>, <code>note</code>, <code>severity</code>, <code>behaviors[]</code></td>
+</tr>
+<tr>
+<td><code>DateWindow</code></td>
+<td>Inclusive local-time range.</td>
+<td><code>from</code>, <code>to</code></td>
+</tr>
+<tr>
+<td><code>ReportData</code></td>
+<td>One class report.</td>
+<td><code>entries</code>, <code>students</code>, <code>positiveShare</code>, <code>behaviors[]</code>, <code>studentRows[]</code>, <code>log[]</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="mongodb-collections" class="tsd-anchor-link">MongoDB collections<a href="#mongodb-collections" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="teachers" class="tsd-anchor-link">teachers<a href="#teachers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li><code>_id</code> — normalized lower-case email. This makes first sign-in idempotent and unique.</li>
+<li><code>email</code>, <code>name</code>, <code>selectedClassId</code>, <code>createdAt</code>.</li>
+<li>Created lazily by <code>ensureTeacher()</code> on the first authenticated request.</li>
+</ul>
+<h3 id="classes" class="tsd-anchor-link">classes<a href="#classes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li><code>_id</code>, <code>teacherId</code>, <code>period</code>, <code>name</code>, <code>room</code>, <code>color</code>, <code>createdAt</code>.</li>
+<li><code>archivedAt</code> is <code>null</code> for active classes and a date for archived ones.</li>
+</ul>
+<h3 id="students" class="tsd-anchor-link">students<a href="#students" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li><code>_id</code>, <code>teacherId</code>, names, <code>externalId</code>, <code>externalIdLower</code>, <code>qrToken</code>, <code>color</code>, <code>classIds[]</code>, <code>createdAt</code>.</li>
+<li>Class membership is embedded; a student can belong to multiple classes owned by the same teacher.</li>
+<li><code>qrToken</code> is an opaque UUID without hyphens; it never contains PII.</li>
+</ul>
+<h3 id="behaviors" class="tsd-anchor-link">behaviors<a href="#behaviors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li><code>_id</code>, <code>teacherId</code>, <code>label</code>, <code>tone</code>, <code>icon</code>, <code>active</code>, <code>system</code>, <code>requiresNote</code>, <code>sortOrder</code>.</li>
+<li>Ten defaults are seeded per teacher; <code>Other</code> is the system option.</li>
+<li>Only active behaviors are returned to the entry form.</li>
+</ul>
+<h3 id="incidents" class="tsd-anchor-link">incidents<a href="#incidents" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li><code>_id</code>, <code>teacherId</code>, <code>studentId</code>, <code>classId</code>, <code>occurredAt</code>, <code>note</code>, <code>severity</code>, <code>source</code>, <code>createdAt</code>.</li>
+<li><code>behaviors[]</code> stores a snapshot of each selected behavior: ID, label, tone, and icon.</li>
+<li><code>occurredAt</code> can differ from <code>createdAt</code> when an entry is backdated through the store API.</li>
+</ul>
+<h3 id="settings" class="tsd-anchor-link">settings<a href="#settings" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li><code>_id</code> equals the teacher ID.</li>
+<li><code>showSeverity</code>, <code>requireOtherNote</code>, <code>haptics</code>, <code>warnDuplicates</code>.</li>
+<li>Defaults: severity hidden, Other note required, haptics on, duplicate warnings on.</li>
+</ul>
+<h2 id="indexes" class="tsd-anchor-link">Indexes<a href="#indexes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>Collection</th>
+<th>Index</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>teachers</code></td>
+<td><code>{ email: 1 }</code> unique</td>
+<td>Idempotent teacher creation by email.</td>
+</tr>
+<tr>
+<td><code>classes</code></td>
+<td><code>{ teacherId: 1, createdAt: 1 }</code></td>
+<td>Stable class list order.</td>
+</tr>
+<tr>
+<td><code>students</code></td>
+<td><code>{ teacherId: 1, externalIdLower: 1 }</code> unique</td>
+<td>Student IDs unique per teacher, case-insensitive.</td>
+</tr>
+<tr>
+<td><code>students</code></td>
+<td><code>{ qrToken: 1 }</code> unique</td>
+<td>Global scan lookup by opaque token.</td>
+</tr>
+<tr>
+<td><code>students</code></td>
+<td><code>{ teacherId: 1, classIds: 1 }</code></td>
+<td>Roster queries by class.</td>
+</tr>
+<tr>
+<td><code>behaviors</code></td>
+<td><code>{ teacherId: 1, sortOrder: 1 }</code></td>
+<td>Ordered vocabulary.</td>
+</tr>
+<tr>
+<td><code>incidents</code></td>
+<td><code>{ teacherId: 1, classId: 1, occurredAt: -1 }</code></td>
+<td>Class reports and latest entries.</td>
+</tr>
+<tr>
+<td><code>incidents</code></td>
+<td><code>{ teacherId: 1, studentId: 1, occurredAt: -1 }</code></td>
+<td>Student history.</td>
+</tr>
+</tbody>
+</table>
+<p>Index creation is idempotent and runs on the first connection for each server process. A unique-index violation is caught and translated into a friendly conflict or a re-read after an insert race.</p>
+<h2 id="invariants" class="tsd-anchor-link">Invariants<a href="#invariants" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li>A teacher document is keyed by normalized email; one account per email.</li>
+<li>Every class, student, behavior, incident, and settings document carries a <code>teacherId</code> filter at query time.</li>
+<li>A student's <code>externalIdLower</code> is unique among that teacher's students.</li>
+<li>A student's <code>qrToken</code> is unique across all students.</li>
+<li>Class membership is stored in <code>classIds</code> and never inferred from incidents.</li>
+<li>An incident stores behavior display fields at save time; vocabulary edits do not rewrite history.</li>
+<li>Archiving a class never deletes its students or incidents.</li>
+<li>Deleting a class removes membership and class incidents, and deletes students who would otherwise be orphaned.</li>
+</ul>
+<h2 id="dates-and-counting" class="tsd-anchor-link">Dates and counting<a href="#dates-and-counting" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Date windows are inclusive and use local server time. Reports resolve presets into <code>from</code> (start of day) and <code>to</code> (end of day, 23:59:59.999). Roster defaults to the trailing 30 days; reports default to 7 days when no range is supplied.</p>
+<p><strong>Entries vs. behavior instances</strong></p>
+<p><code>entries</code> counts saved incidents. <code>positive</code>, <code>concern</code>, and <code>positiveShare</code> count individual behaviors inside those incidents. One entry with two concerns adds two to the concern total.</p>
+<h2 id="report-aggregation" class="tsd-anchor-link">Report aggregation<a href="#report-aggregation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><code>getReport()</code> performs the same logical work in both stores: a summary, a behavior-by-student breakdown, per-student entry counts, a chronological entry log, and the positive share.</p>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Shape</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>entries</code>, <code>students</code></td>
+<td>Numbers</td>
+<td>Summary tiles</td>
+</tr>
+<tr>
+<td><code>positiveShare</code></td>
+<td>Whole percentage</td>
+<td>Summary tile</td>
+</tr>
+<tr>
+<td><code>behaviors[]</code></td>
+<td>Label, tone, count, student breakdown</td>
+<td>Expandable behavior list</td>
+</tr>
+<tr>
+<td><code>studentRows[]</code></td>
+<td>Student plus entry count</td>
+<td>Student list</td>
+</tr>
+<tr>
+<td><code>log[]</code></td>
+<td><code>ReportLogEntry</code>: student, time, note, behaviors</td>
+<td>Gradebook text builder</td>
+</tr>
+</tbody>
+</table>
+<p>The report log is ordered oldest first and only includes students that still exist for the teacher. <code>buildGradebookGroups()</code> filters out positive behaviors and turns each remaining behavior into a dated line.</p>
+<h2 id="development-json-store" class="tsd-anchor-link">Development JSON store<a href="#development-json-store" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><code>web/.data/dev-db.json</code> mirrors the collections as arrays under a versioned root object:</p>
+<pre><code><span class="hl-0">{</span><br/><span class="hl-0">  </span><span class="hl-8">&quot;version&quot;</span><span class="hl-0">: </span><span class="hl-9">1</span><span class="hl-0">,</span><br/><span class="hl-0">  </span><span class="hl-8">&quot;teachers&quot;</span><span class="hl-0">: [],</span><br/><span class="hl-0">  </span><span class="hl-8">&quot;classes&quot;</span><span class="hl-0">: [],</span><br/><span class="hl-0">  </span><span class="hl-8">&quot;students&quot;</span><span class="hl-0">: [],</span><br/><span class="hl-0">  </span><span class="hl-8">&quot;behaviors&quot;</span><span class="hl-0">: [],</span><br/><span class="hl-0">  </span><span class="hl-8">&quot;incidents&quot;</span><span class="hl-0">: [],</span><br/><span class="hl-0">  </span><span class="hl-8">&quot;settings&quot;</span><span class="hl-0">: []</span><br/><span class="hl-0">}</span>
+</code><button>Copy</button></pre>
+
+<ul>
+<li>The file is loaded once and cached in memory; reads and writes are serialized with a promise lock.</li>
+<li><code>normalizeData()</code> repairs older files by adding missing arrays, <code>createdAt</code>, <code>archivedAt</code>, <code>externalIdLower</code>, and <code>classIds</code>.</li>
+<li>Every mutation rewrites the whole file. That is fine for local development and intentionally not used in production.</li>
+<li>Settings are written last during seeding and act as the completion marker.</li>
+</ul>
+<h2 id="deletion-rules" class="tsd-anchor-link">Deletion rules<a href="#deletion-rules" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Data effects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Remove student from class</td>
+<td>Removes the class ID from membership. If no classes remain, deletes the student and all of their incidents.</td>
+</tr>
+<tr>
+<td>Delete class</td>
+<td>Deletes class, pulls membership, deletes class incidents. Students with no remaining class are deleted along with their incidents.</td>
+</tr>
+<tr>
+<td>Archive class</td>
+<td>Sets <code>archivedAt</code> only. Nothing else changes.</td>
+</tr>
+<tr>
+<td>Restore class</td>
+<td>Clears <code>archivedAt</code>. Membership and incidents were preserved.</td>
+</tr>
+<tr>
+<td>Delete database</td>
+<td><code>npm run db:reset -- --yes</code> drops the configured Mongo database. The next sign-in reseeds defaults.</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#data-model"><span>Data model</span></a>
+<ul>
+<li><a href="#entity-relationships"><span>Entity relationships</span></a></li>
+<li><a href="#domain-types"><span>Domain types</span></a></li>
+<li><a href="#mongodb-collections"><span>Mongo<wbr/>DB collections</span></a></li>
+<li>
+<ul>
+<li><a href="#teachers"><span>teachers</span></a></li>
+<li><a href="#classes"><span>classes</span></a></li>
+<li><a href="#students"><span>students</span></a></li>
+<li><a href="#behaviors"><span>behaviors</span></a></li>
+<li><a href="#incidents"><span>incidents</span></a></li>
+<li><a href="#settings"><span>settings</span></a></li></ul></li>
+<li><a href="#indexes"><span>Indexes</span></a></li>
+<li><a href="#invariants"><span>Invariants</span></a></li>
+<li><a href="#dates-and-counting"><span>Dates and counting</span></a></li>
+<li><a href="#report-aggregation"><span>Report aggregation</span></a></li>
+<li><a href="#development-json-store"><span>Development <wbr/>JSON store</span></a></li>
+<li><a href="#deletion-rules"><span>Deletion rules</span></a></li></ul></div></details></div>
+<div class="site-menu">
+<nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://github.com/jsperry0807-rgb/offense-tracker" class="tsd-nav-link">GitHub</a><a href="https://jsperry0807-rgb.github.io/offense-tracker/" class="tsd-nav-link">Live docs</a></nav>
+<nav class="tsd-navigation"><a href="../modules.html">Offense Tracker - v0.1.0</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>

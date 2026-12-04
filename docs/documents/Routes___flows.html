@@ -1,0 +1,370 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Routes &amp; flows | Offense Tracker - v0.1.0</title><meta name="description" content="Documentation for Offense Tracker"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">Offense Tracker - v0.1.0</a>
+<div id="tsd-toolbar-links"><a href="https://github.com/jsperry0807-rgb/offense-tracker">GitHub</a><a href="https://jsperry0807-rgb.github.io/offense-tracker/">Live docs</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="" aria-current="page">Routes &amp; flows</a></li></ul></div>
+<div class="tsd-panel tsd-typography"><h1 id="routes-flows" class="tsd-anchor-link">Routes &amp; flows<a href="#routes-flows" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>The app is organized around one teacher and one selected class. Everything below assumes a signed-in teacher unless the route is explicitly public.</p>
+<h2 id="route-map" class="tsd-anchor-link">Route map<a href="#route-map" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Screen</th>
+<th>Data access</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/</code></td>
+<td>Redirects to <code>/home</code> or <code>/login</code>.</td>
+<td>Session only</td>
+</tr>
+<tr>
+<td><code>/login</code></td>
+<td>Microsoft sign-in plus the dev-only local account panel.</td>
+<td>Auth config</td>
+</tr>
+<tr>
+<td><code>/home</code></td>
+<td>Selected-class dashboard, today's stats, recent students, latest entries.</td>
+<td>Classes, dashboard</td>
+</tr>
+<tr>
+<td><code>/scan</code></td>
+<td>Camera scanner, manual code entry, roster search fallback.</td>
+<td>Roster, scan resolution</td>
+</tr>
+<tr>
+<td><code>/roster</code></td>
+<td>Searchable roster with dated positive/concern counts and print/edit actions.</td>
+<td>Roster, counts</td>
+</tr>
+<tr>
+<td><code>/roster/add</code></td>
+<td>Paste-a-roster importer with live validation.</td>
+<td>Classes, bulk add</td>
+</tr>
+<tr>
+<td><code>/roster/print</code></td>
+<td>Printable sheet of class QR cards.</td>
+<td>Roster, QR rendering</td>
+</tr>
+<tr>
+<td><code>/student/[id]</code></td>
+<td>Student profile, behavior form, and recent history.</td>
+<td>Student, class, behaviors, settings, history</td>
+</tr>
+<tr>
+<td><code>/student/[id]/edit</code></td>
+<td>Rename a student, change their ID, or remove them from the class.</td>
+<td>Student, class</td>
+</tr>
+<tr>
+<td><code>/student/[id]/print</code></td>
+<td>Single-student QR card.</td>
+<td>Student, class, QR</td>
+</tr>
+<tr>
+<td><code>/classes/new</code></td>
+<td>Create a class.</td>
+<td>Classes</td>
+</tr>
+<tr>
+<td><code>/classes/[id]/edit</code></td>
+<td>Edit, archive, or permanently delete a class.</td>
+<td>Class</td>
+</tr>
+<tr>
+<td><code>/reports</code></td>
+<td>Dated class report, behavior breakdowns, student counts, gradebook copy.</td>
+<td>Report aggregation, classes</td>
+</tr>
+<tr>
+<td><code>/settings</code></td>
+<td>Account, active and archived classes, usage totals, sign out.</td>
+<td>Classes, archived, stats</td>
+</tr>
+<tr>
+<td><code>/s/[token]</code></td>
+<td>QR short link; redirects to login or the student profile.</td>
+<td>Scan resolution</td>
+</tr>
+<tr>
+<td><code>/api/auth/[...nextauth]</code></td>
+<td>Auth.js handlers.</td>
+<td>Session</td>
+</tr>
+<tr>
+<td><code>/api/health</code></td>
+<td>Platform healthcheck; pings MongoDB.</td>
+<td>Database</td>
+</tr>
+</tbody>
+</table>
+<h2 id="login" class="tsd-anchor-link">Login<a href="#login" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The login page is public. It checks for an existing session first and redirects signed-in teachers to <code>?next=</code> when that value is a safe same-origin path, otherwise to <code>/home</code>.</p>
+<ul>
+<li><strong>Microsoft Entra ID</strong> is shown when the client ID, secret, and issuer are configured.</li>
+<li><strong>Development account</strong> is shown only under <code>npm run dev</code>. It auto-submits a stored test identity.</li>
+<li>If Microsoft auth is not configured and dev auth is unavailable, the page lists the missing environment variables instead of showing a broken button.</li>
+<li><code>?error=AccessDenied</code> gives a tenant-specific message; other errors use a generic configuration message.</li>
+</ul>
+<h2 id="dashboard" class="tsd-anchor-link">Dashboard<a href="#dashboard" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><code>/home</code> focuses on the selected class. It shows the class switcher, a large scan call-to-action, and three tiles: today's entries, distinct students logged today, and positive share. Positive share counts behavior instances, not entries.</p>
+<p><strong>Latest</strong> <strong>Five most recent entries</strong> Any date, newest first. Each row links to the student profile. <strong>Recent</strong> <strong>Students logged today</strong> Up to five students with today's count, ordered by most recent entry.</p>
+<p>A saved entry redirects to <code>/home?saved=1</code>, which renders a confirmation banner. If the teacher has no classes, the page shows an onboarding empty state with a link to create the first class.</p>
+<h2 id="scan-and-lookup" class="tsd-anchor-link">Scan and lookup<a href="#scan-and-lookup" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The scan screen combines three lookup paths: camera, manual code, and roster search. All three resolve only within the signed-in teacher's students.</p>
+<ol>
+<li>
+<p><strong>Camera</strong></p>
+<p>ZXing is loaded on demand and reads QR codes from the rear camera. Decodes are throttled so the same card does not resolve repeatedly.</p>
+</li>
+<li>
+<p><strong>Manual code</strong></p>
+<p>Accepts a QR token, a student ID, or any supported URL form. Useful when camera permission is blocked.</p>
+</li>
+<li>
+<p><strong>Roster search</strong></p>
+<p>Filters the selected class by name or student ID for a direct link to the profile.</p>
+</li>
+</ol>
+<h3 id="accepted-code-formats" class="tsd-anchor-link">Accepted code formats<a href="#accepted-code-formats" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Example</th>
+<th>Resolution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Short link</td>
+<td><code>https://host/s/&lt;token&gt;</code></td>
+<td>Path token</td>
+</tr>
+<tr>
+<td>Code query</td>
+<td><code>https://host/scan?code=&lt;token&gt;</code></td>
+<td><code>code</code> parameter</td>
+</tr>
+<tr>
+<td>Legacy scheme</td>
+<td><code>ot://student/&lt;token&gt;</code></td>
+<td>Path token</td>
+</tr>
+<tr>
+<td>Raw token or ID</td>
+<td><code>&lt;token&gt;</code> / <code>100100001</code></td>
+<td>Token or student ID</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cross-class resolution</strong></p>
+<p>If the student belongs to a different active class, resolving the code switches the teacher's selected class before opening the profile. Archived classes are ignored.</p>
+<h2 id="student-profile-and-entry-form" class="tsd-anchor-link">Student profile and entry form<a href="#student-profile-and-entry-form" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The profile loads the student, their class, the teacher's behavior vocabulary, form settings, and the ten most recent entries for that class. The header links to print and edit views.</p>
+<h3 id="behavior-selection" class="tsd-anchor-link">Behavior selection<a href="#behavior-selection" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li>Behaviors are grouped into <strong>Positive</strong> and <strong>Concern</strong>; the system <strong>Other</strong> option appears separately when seeded.</li>
+<li>Multiple behaviors can be selected for one entry.</li>
+<li>A behavior with <code>requiresNote</code>, or the system Other option when <code>requireOtherNote</code> is on, requires a non-empty note.</li>
+<li>Severity is optional and only shown when the teacher setting enables it. Only <code>low</code>, <code>medium</code>, and <code>high</code> are accepted.</li>
+</ul>
+<h3 id="validation-and-saving" class="tsd-anchor-link">Validation and saving<a href="#validation-and-saving" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Failure behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session and teacher record</td>
+<td>Inline “session expired” message.</td>
+</tr>
+<tr>
+<td>Student enrolled in the class</td>
+<td>Inline “not in this class” message.</td>
+</tr>
+<tr>
+<td>At least one behavior selected</td>
+<td>Inline prompt; submit disabled client-side.</td>
+</tr>
+<tr>
+<td>Selected behaviors still active</td>
+<td>Inline “no longer available” message.</td>
+</tr>
+<tr>
+<td>Required note present</td>
+<td>Inline context-required message; submit disabled until filled.</td>
+</tr>
+<tr>
+<td>Write succeeds</td>
+<td>Redirect to Home with a saved banner.</td>
+</tr>
+</tbody>
+</table>
+<p>The history list is intentionally short: ten entries, newest first. Each entry shows relative day/time, behavior chips, and the note when present.</p>
+<h2 id="roster" class="tsd-anchor-link">Roster<a href="#roster" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The roster is class-scoped and searchable by name or student ID. It supports two date ranges at once: the selected window controls counts, while <code>lastAt</code> always shows the most recent entry of all time.</p>
+<ul>
+<li><strong>Mobile</strong> renders cards with avatar, ID, last entry, positive/concern counts, and print/edit shortcuts.</li>
+<li><strong>Desktop</strong> renders a table with the same actions.</li>
+<li>The search query is preserved when the date range changes.</li>
+<li>Counts are behavior instances, so one entry with two concerns contributes two to the concern total.</li>
+</ul>
+<h2 id="bulk-roster-import" class="tsd-anchor-link">Bulk roster import<a href="#bulk-roster-import" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><code>/roster/add</code> accepts one student per line and validates locally before submitting. The server re-parses and re-validates the same text.</p>
+<pre><code><span class="hl-3">Maya</span><span class="hl-0"> </span><span class="hl-3">Rodriguez</span><span class="hl-0">, </span><span class="hl-9">100100001</span><br/><span class="hl-3">Ethan</span><span class="hl-0"> </span><span class="hl-3">Chen</span><span class="hl-0">, </span><span class="hl-9">100100002</span><br/><span class="hl-3">Jordan</span><span class="hl-0">, </span><span class="hl-3">Lee</span><span class="hl-0">, </span><span class="hl-9">900000001</span>
+</code><button>Copy</button></pre>
+
+<table>
+<thead>
+<tr>
+<th>Column shape</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Name, ID</code></td>
+<td>First token is first name; the rest is last name.</td>
+</tr>
+<tr>
+<td><code>First, Last, ID</code></td>
+<td>First, one or more last-name tokens, then ID.</td>
+</tr>
+<tr>
+<td>Tab-separated</td>
+<td>Same rules as commas.</td>
+</tr>
+<tr>
+<td><code># comment</code></td>
+<td>Ignored.</td>
+</tr>
+<tr>
+<td>Header row</td>
+<td>Ignored when it contains name/last/first and ID.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="import-outcomes" class="tsd-anchor-link">Import outcomes<a href="#import-outcomes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li><strong>Added</strong> — a new student record was created and enrolled.</li>
+<li><strong>Joined</strong> — the student ID already existed for this teacher; the class was added to their membership.</li>
+<li><strong>Skipped</strong> — the row was invalid or the student was already enrolled in this class.</li>
+</ul>
+<p>Student IDs are unique per teacher, case-insensitively. Names may be up to 30 characters in the bulk parser, and IDs must be 2–32 characters using letters, digits, dots, underscores, or hyphens.</p>
+<h2 id="reports-and-gradebook-copy" class="tsd-anchor-link">Reports and gradebook copy<a href="#reports-and-gradebook-copy" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Reports run for one class and an inclusive local-time window. The range comes from the URL: <code>today</code>, <code>7d</code>, <code>30d</code>, <code>month</code>, or <code>custom</code> with <code>from</code>/<code>to</code> values.</p>
+<ul>
+<li><strong>Summary tiles</strong> — entries, distinct students, positive share.</li>
+<li><strong>Behaviors</strong> — expandable rows showing each student and count.</li>
+<li><strong>Students</strong> — rows ordered by entry count, then name.</li>
+<li><strong>Copy for gradebook</strong> — positive behaviors are excluded; concern and neutral lines are grouped by student and formatted for paste.</li>
+</ul>
+<h3 id="gradebook-format" class="tsd-anchor-link">Gradebook format<a href="#gradebook-format" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<pre><code><span class="hl-3">Maya</span><span class="hl-0"> </span><span class="hl-3">Rodriguez</span><br/><span class="hl-9">9</span><span class="hl-0">/</span><span class="hl-9">4</span><span class="hl-0">: </span><span class="hl-3">Off</span><span class="hl-0">-</span><span class="hl-7">task</span><span class="hl-0">: </span><span class="hl-3">Refused</span><span class="hl-0"> </span><span class="hl-3">to</span><span class="hl-0"> </span><span class="hl-3">start</span><span class="hl-0"> </span><span class="hl-3">the</span><span class="hl-0"> </span><span class="hl-3">warm</span><span class="hl-0">-</span><span class="hl-3">up</span><br/><span class="hl-9">9</span><span class="hl-0">/</span><span class="hl-9">4</span><span class="hl-0">: </span><span class="hl-3">Phone</span><span class="hl-0"> </span><span class="hl-3">use</span><br/><span class="hl-9">9</span><span class="hl-0">/</span><span class="hl-9">5</span><span class="hl-0">: </span><span class="hl-7">Tardy</span><span class="hl-0">: </span><span class="hl-3">Arrived</span><span class="hl-0"> </span><span class="hl-9">12</span><span class="hl-0"> </span><span class="hl-3">minutes</span><span class="hl-0"> </span><span class="hl-3">late</span><br/><br/><span class="hl-3">Ethan</span><span class="hl-0"> </span><span class="hl-3">Chen</span><br/><span class="hl-9">9</span><span class="hl-0">/</span><span class="hl-9">4</span><span class="hl-0">: </span><span class="hl-3">Disruption</span>
+</code><button>Copy</button></pre>
+
+<p>Each behavior in an incident becomes its own line. Notes collapse to a single line, students sort by last name, and lines sort chronologically. Copy buttons exist per student and for the whole class.</p>
+<h2 id="classes-and-settings" class="tsd-anchor-link">Classes and settings<a href="#classes-and-settings" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Settings lists the teacher's active classes, archived classes, and simple totals. A class can be created, edited, archived, restored, or permanently deleted.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create</td>
+<td>Creates a class, assigns the next palette color, and selects it.</td>
+</tr>
+<tr>
+<td>Edit</td>
+<td>Changes name, period, and room; roster and reports follow automatically.</td>
+</tr>
+<tr>
+<td>Archive</td>
+<td>Sets <code>archivedAt</code>; roster and entries stay intact and can be restored.</td>
+</tr>
+<tr>
+<td>Restore</td>
+<td>Clears <code>archivedAt</code> so the class returns to the active switcher.</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Permanently removes the class, membership, class incidents, and students left without a class.</td>
+</tr>
+</tbody>
+</table>
+<p>Deleting a class is destructive and is always guarded by a confirmation prompt. If the deleted class was selected, the teacher's selection moves to the first remaining active class or clears.</p>
+<h2 id="qr-cards" class="tsd-anchor-link">QR cards<a href="#qr-cards" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Printed cards encode an absolute link to <code>/s/&lt;token&gt;</code>, not a custom scheme. Any phone camera can open it; after sign-in the app resolves the token and redirects to the student profile. The token is opaque and tied to one teacher's student, and it is not displayed in normal student views.</p>
+<ul>
+<li><strong>Class sheet</strong> — <code>/roster/print</code> renders all students in a print-friendly grid.</li>
+<li><strong>Single card</strong> — <code>/student/[id]/print</code> renders one card with a print button.</li>
+<li><strong>Origin selection</strong> — <code>APP_URL</code>, then <code>NEXT_PUBLIC_APP_URL</code>, <code>AUTH_URL</code>, <code>NEXTAUTH_URL</code>, then the request host.</li>
+<li><strong>Fallback</strong> — if no origin can be resolved, the QR uses the legacy <code>ot://student/&lt;token&gt;</code> scheme.</li>
+</ul>
+<h2 id="url-state-and-navigation" class="tsd-anchor-link">URL state and navigation<a href="#url-state-and-navigation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Date ranges and roster search live in the URL so pages remain shareable and back/forward navigation works. Class selection is stored on the teacher record, not in the URL. The sidebar on desktop and the bottom bar on mobile share the same routes: Home, Reports, Scan, Roster, and Settings, with Scan emphasized.</p>
+</div></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#routes-flows"><span>Routes &amp; flows</span></a>
+<ul>
+<li><a href="#route-map"><span>Route map</span></a></li>
+<li><a href="#login"><span>Login</span></a></li>
+<li><a href="#dashboard"><span>Dashboard</span></a></li>
+<li><a href="#scan-and-lookup"><span>Scan and lookup</span></a></li>
+<li>
+<ul>
+<li><a href="#accepted-code-formats"><span>Accepted code formats</span></a></li></ul></li>
+<li><a href="#student-profile-and-entry-form"><span>Student profile and entry form</span></a></li>
+<li>
+<ul>
+<li><a href="#behavior-selection"><span>Behavior selection</span></a></li>
+<li><a href="#validation-and-saving"><span>Validation and saving</span></a></li></ul></li>
+<li><a href="#roster"><span>Roster</span></a></li>
+<li><a href="#bulk-roster-import"><span>Bulk roster import</span></a></li>
+<li>
+<ul>
+<li><a href="#import-outcomes"><span>Import outcomes</span></a></li></ul></li>
+<li><a href="#reports-and-gradebook-copy"><span>Reports and gradebook copy</span></a></li>
+<li>
+<ul>
+<li><a href="#gradebook-format"><span>Gradebook format</span></a></li></ul></li>
+<li><a href="#classes-and-settings"><span>Classes and settings</span></a></li>
+<li><a href="#qr-cards"><span>QR cards</span></a></li>
+<li><a href="#url-state-and-navigation"><span>URL state and navigation</span></a></li></ul></div></details></div>
+<div class="site-menu">
+<nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://github.com/jsperry0807-rgb/offense-tracker" class="tsd-nav-link">GitHub</a><a href="https://jsperry0807-rgb.github.io/offense-tracker/" class="tsd-nav-link">Live docs</a></nav>
+<nav class="tsd-navigation"><a href="../modules.html">Offense Tracker - v0.1.0</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>

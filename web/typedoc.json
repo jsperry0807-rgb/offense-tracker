@@ -1,0 +1,50 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "Offense Tracker",
+  "entryPoints": ["src"],
+  "entryPointStrategy": "expand",
+  "tsconfig": "tsconfig.json",
+  "exclude": ["**/*.prod.ts", "**/*.prod.tsx", "**/node_modules/**", "src/app/layout.tsx"],
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "excludeExternals": true,
+  "highlightLanguages": [
+    "bash",
+    "console",
+    "css",
+    "html",
+    "javascript",
+    "json",
+    "jsonc",
+    "json5",
+    "powershell",
+    "tsx",
+    "typescript",
+    "yaml"
+  ],
+  "skipErrorChecking": true,
+  "readme": "../guides/index.md",
+  "projectDocuments": [
+    "../guides/architecture.md",
+    "../guides/development.md",
+    "../guides/application.md",
+    "../guides/data-model.md",
+    "../guides/server-actions.md",
+    "../guides/modules.md",
+    "../guides/security.md",
+    "../guides/deployment.md",
+    "../guides/prototype.md",
+    "../guides/roadmap.md"
+  ],
+  "out": "../docs",
+  "cleanOutputDir": true,
+  "includeVersion": true,
+  "categorizeByGroup": true,
+  "sortEntryPoints": false,
+  "searchInComments": true,
+  "searchInDocuments": true,
+  "navigationLinks": {
+    "GitHub": "https://github.com/jsperry0807-rgb/offense-tracker",
+    "Live docs": "https://jsperry0807-rgb.github.io/offense-tracker/"
+  }
+}

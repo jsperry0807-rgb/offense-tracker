@@ -1,0 +1,300 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Security | Offense Tracker - v0.1.0</title><meta name="description" content="Documentation for Offense Tracker"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">Offense Tracker - v0.1.0</a>
+<div id="tsd-toolbar-links"><a href="https://github.com/jsperry0807-rgb/offense-tracker">GitHub</a><a href="https://jsperry0807-rgb.github.io/offense-tracker/">Live docs</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="" aria-current="page">Security</a></li></ul></div>
+<div class="tsd-panel tsd-typography"><h1 id="security" class="tsd-anchor-link">Security<a href="#security" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>The app is a single-tenant-of-teachers pilot: any account in the configured school tenant can sign in, and each teacher only sees data they own. This page documents what is enforced today and what must change before real student data is allowed.</p>
+<p><strong>Production data is not approved</strong></p>
+<p>The current slice has no audit trail, retention policy, role separation, or completed security review. Use fictional data only. See <a href="#before-real-data">Before real data</a>.</p>
+<h2 id="authentication" class="tsd-anchor-link">Authentication<a href="#authentication" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>When active</th>
+<th>Controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Microsoft Entra ID</td>
+<td>All builds when the client ID, secret, and issuer are configured.</td>
+<td>OIDC authorization code flow through Auth.js; optional tenant restriction; requires an email/UPN claim.</td>
+</tr>
+<tr>
+<td>Development credentials</td>
+<td>Only when <code>NODE_ENV === &quot;development&quot;</code>.</td>
+<td>Stores a test identity in localStorage; re-checks the environment at request time.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tenant-restriction" class="tsd-anchor-link">Tenant restriction<a href="#tenant-restriction" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>The issuer is parsed for a tenant ID. Unless the tenant is <code>common</code>, <code>organizations</code>, or <code>consumers</code>, sign-in is rejected when the token's <code>tid</code> does not match. For a school deployment, always use the district's directory tenant ID and never the multi-tenant issuer.</p>
+<h3 id="sessions" class="tsd-anchor-link">Sessions<a href="#sessions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li>JWT strategy, maximum age 8 hours.</li>
+<li>The token carries <code>teacherEmail</code>, <code>teacherName</code>, and the provider ID.</li>
+<li>Cookies are secure in production and non-secure in local development so localhost works even if <code>AUTH_URL</code> points at a deployed origin.</li>
+<li>The session callback blanks the identity if a <code>dev</code>-issued token is presented outside development.</li>
+<li>There is no Auth.js database adapter and no server-side session revocation list.</li>
+</ul>
+<h2 id="authorization-and-teacher-scoping" class="tsd-anchor-link">Authorization and teacher scoping<a href="#authorization-and-teacher-scoping" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>There are no app roles. Authorization means “this teacher owns this record.” Every store query includes <code>teacherId</code> (or derives it from the session), and every server action calls <code>getCurrentTeacher()</code> before doing anything.</p>
+<ul>
+<li>Class reads and writes filter by <code>teacherId</code>.</li>
+<li>Student reads and writes filter by <code>teacherId</code>.</li>
+<li>Incident creation verifies that the student is enrolled in the specified class.</li>
+<li>Scan resolution only searches the signed-in teacher's students.</li>
+<li>Report and roster queries require an owned class ID.</li>
+<li>Deleting or archiving a class verifies ownership first.</li>
+</ul>
+<p><strong>No cross-teacher sharing</strong></p>
+<p>A student ID is unique per teacher, not globally, and QR tokens are unique globally. Two teachers can use the same school ID without seeing each other's records.</p>
+<h2 id="development-bypass-safeguards" class="tsd-anchor-link">Development bypass safeguards<a href="#development-bypass-safeguards" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The local test account is deliberately hard to ship:</p>
+<ol>
+<li>
+<p><strong>Provider registration</strong></p>
+<p>Only added when <code>isDevAuthEnabled()</code> is true, which requires <code>NODE_ENV === &quot;development&quot;</code>.</p>
+</li>
+<li>
+<p><strong>Request-time re-check</strong></p>
+<p>The credentials provider calls <code>isDevAuthEnabled()</code> again in <code>authorize()</code>.</p>
+</li>
+<li>
+<p><strong>Action re-check</strong></p>
+<p><code>signInDev</code> refuses to run when dev auth is disabled.</p>
+</li>
+<li>
+<p><strong>Session re-check</strong></p>
+<p>A JWT with <code>authProvider === &quot;dev&quot;</code> is rejected in production by blanking the session identity.</p>
+</li>
+<li>
+<p><strong>Build alias</strong></p>
+<p><code>next.config.ts</code> replaces the dev login panel and JSON store with no-op modules in production builds.</p>
+</li>
+<li>
+<p><strong>Store guard</strong></p>
+<p><code>db-local.ts</code> throws if it is invoked outside development or when <code>DEV_STORE=mongo</code>.</p>
+</li>
+</ol>
+<p><strong>Do not replace the dev gate with an env flag</strong></p>
+<p>Any configurable “enable dev auth” flag can be enabled by mistake in a deployed environment. The gate is intentionally tied to the build mode.</p>
+<h2 id="qr-privacy" class="tsd-anchor-link">QR privacy<a href="#qr-privacy" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li>Printed cards contain an opaque token, not a name or student ID.</li>
+<li>The token resolves only for the teacher who owns the student.</li>
+<li><code>/s/&lt;token&gt;</code> redirects to login when signed out, then back to the short link after sign-in.</li>
+<li>Unknown tokens fall back to the scan screen instead of revealing whether a student exists.</li>
+<li>Tokens are stored on the student record and are not shown in normal student views.</li>
+</ul>
+<p><strong>Gap:</strong> there is no token rotation or revocation UI yet. A lost or photographed card remains valid until the student record or database is changed. Add rotation before a real deployment.</p>
+<h2 id="rate-limiting" class="tsd-anchor-link">Rate limiting<a href="#rate-limiting" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><code>web/src/proxy.ts</code> applies a fixed-window, in-memory limiter before routes run. The key is a scope (<code>app</code> or <code>auth</code>) plus the client IP.</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Default limit</th>
+<th>Default window</th>
+<th>Override</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>General routes, actions, handlers</td>
+<td>300</td>
+<td>60 seconds</td>
+<td><code>RATE_LIMIT_MAX</code>, <code>RATE_LIMIT_WINDOW_MS</code></td>
+</tr>
+<tr>
+<td><code>/api/auth/*</code></td>
+<td>60</td>
+<td>5 minutes</td>
+<td><code>AUTH_RATE_LIMIT_MAX</code>, <code>AUTH_RATE_LIMIT_WINDOW_MS</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>/api/health</code> and Link prefetches are exempt.</li>
+<li>Rejected requests return 429 with <code>Retry-After</code> and standard <code>RateLimit-*</code> headers.</li>
+<li>The client IP comes from <code>X-Forwarded-For</code>, then <code>X-Real-IP</code>, then <code>CF-Connecting-IP</code>.</li>
+<li>The limiter is per process. Counters reset on restart and are not shared across instances; move to Redis/Upstash before scaling.</li>
+</ul>
+<h2 id="security-headers" class="tsd-anchor-link">Security headers<a href="#security-headers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><code>src/lib/security-headers.ts</code> is the single source of truth, applied by <code>next.config.ts</code> to every response and by <code>proxy.ts</code> to early responses such as 429s.</p>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Value / purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Content-Security-Policy</code></td>
+<td>Self-only defaults, inline scripts/styles for App Router bootstrap, images allow <code>blob:</code>/<code>data:</code>, no framing or objects.</td>
+</tr>
+<tr>
+<td><code>Strict-Transport-Security</code></td>
+<td>Two years, include subdomains. Ignored on plain HTTP, so local development is unaffected.</td>
+</tr>
+<tr>
+<td><code>X-Frame-Options</code> / <code>frame-ancestors</code></td>
+<td><code>DENY</code> / <code>'none'</code> to prevent clickjacking.</td>
+</tr>
+<tr>
+<td><code>X-Content-Type-Options</code></td>
+<td><code>nosniff</code>.</td>
+</tr>
+<tr>
+<td><code>Referrer-Policy</code></td>
+<td><code>no-referrer</code>.</td>
+</tr>
+<tr>
+<td><code>Cross-Origin-Opener-Policy</code>, <code>Cross-Origin-Resource-Policy</code></td>
+<td><code>same-origin</code>.</td>
+</tr>
+<tr>
+<td><code>Permissions-Policy</code></td>
+<td>Camera allowed for self (scanner); microphone, geolocation, payment, and USB denied.</td>
+</tr>
+<tr>
+<td><code>X-DNS-Prefetch-Control</code></td>
+<td><code>off</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The CSP intentionally permits inline scripts/styles because the App Router emits inline bootstrap code. A nonce-based policy would require every page to be dynamically rendered and can be adopted later without changing the other headers.</p>
+<h2 id="redirect-safety" class="tsd-anchor-link">Redirect safety<a href="#redirect-safety" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Login accepts a <code>next</code> value only when it starts with a single <code>/</code> and not <code>//</code>. Protocol-relative and external URLs fall back to <code>/home</code>. Server-action redirects use fixed internal paths.</p>
+<h2 id="secrets-and-configuration" class="tsd-anchor-link">Secrets and configuration<a href="#secrets-and-configuration" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li><code>AUTH_MICROSOFT_ENTRA_ID_SECRET</code>, <code>MONGODB_URI</code>, and <code>AUTH_SECRET</code> are server-only environment values.</li>
+<li>Never commit <code>.env.local</code>; the ignore rules cover <code>.env*</code> except examples.</li>
+<li><code>AUTH_SECRET</code> should be a 32-byte random base64 value and unique per environment.</li>
+<li>Use a separate <code>MONGODB_DB</code> for tests and never point destructive scripts at production.</li>
+<li>Rotate the Entra client secret on the normal district schedule and after any suspected exposure.</li>
+</ul>
+<h2 id="browser-and-client-considerations" class="tsd-anchor-link">Browser and client considerations<a href="#browser-and-client-considerations" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li>Camera frames are decoded in the browser; they are not uploaded.</li>
+<li>The ZXing library is loaded lazily from the app bundle, not a CDN.</li>
+<li>Clipboard access uses the async API with a textarea fallback for plain-HTTP origins.</li>
+<li>localStorage holds only the development test identity, never production data or credentials.</li>
+<li>The app does not use third-party analytics or tracking scripts.</li>
+</ul>
+<h2 id="known-gaps" class="tsd-anchor-link">Known gaps<a href="#known-gaps" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Gap</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audit</td>
+<td>No immutable log of logins, entry edits, exports, or deletions.</td>
+<td>Cannot investigate misuse or disputes.</td>
+</tr>
+<tr>
+<td>Roles</td>
+<td>Any tenant account can create classes; no admin, counselor, or read-only roles.</td>
+<td>Broad access within a tenant.</td>
+</tr>
+<tr>
+<td>Retention</td>
+<td>No retention window, purge job, or legal hold.</td>
+<td>Data kept indefinitely.</td>
+</tr>
+<tr>
+<td>QR rotation</td>
+<td>No UI to revoke or rotate a token.</td>
+<td>A lost card stays valid.</td>
+</tr>
+<tr>
+<td>Session revocation</td>
+<td>JWT sessions live up to 8 hours; no server-side deny list.</td>
+<td>Delayed sign-out enforcement.</td>
+</tr>
+<tr>
+<td>Rate limiting</td>
+<td>In-memory and per instance.</td>
+<td>Bypass by restart or horizontal scaling.</td>
+</tr>
+<tr>
+<td>Exports</td>
+<td>Gradebook copy only; no CSV/PDF export or export audit.</td>
+<td>Manual copy is harder to monitor.</td>
+</tr>
+<tr>
+<td>Data protection</td>
+<td>Relies on Atlas encryption and network controls; no field-level encryption.</td>
+<td>Database compromise exposes records.</td>
+</tr>
+<tr>
+<td>Security review</td>
+<td>Not completed.</td>
+<td>Unknown findings before pilot.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="before-real-data" class="tsd-anchor-link">Before real data<a href="#before-real-data" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li>Connect the district Entra tenant and remove all dev-auth paths from the deployed artifact.</li>
+<li>Define roles and least-privilege access (teacher, administrator, read-only as needed).</li>
+<li>Add audit logging for sign-in, entry writes, deletes, exports, and class lifecycle events.</li>
+<li>Define retention, purge, and legal-hold rules; implement scheduled cleanup.</li>
+<li>Add QR token rotation/revocation and a policy for lost cards.</li>
+<li>Move rate limiting to a shared store and add abuse monitoring.</li>
+<li>Complete a security review, dependency review, and penetration test.</li>
+<li>Document incident response, backup/restore, and access-review procedures.</li>
+<li>Confirm FERPA/state privacy obligations with the district before storing student records.</li>
+</ul>
+</div></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#security"><span>Security</span></a>
+<ul>
+<li><a href="#authentication"><span>Authentication</span></a></li>
+<li>
+<ul>
+<li><a href="#tenant-restriction"><span>Tenant restriction</span></a></li>
+<li><a href="#sessions"><span>Sessions</span></a></li></ul></li>
+<li><a href="#authorization-and-teacher-scoping"><span>Authorization and teacher scoping</span></a></li>
+<li><a href="#development-bypass-safeguards"><span>Development bypass safeguards</span></a></li>
+<li><a href="#qr-privacy"><span>QR privacy</span></a></li>
+<li><a href="#rate-limiting"><span>Rate limiting</span></a></li>
+<li><a href="#security-headers"><span>Security headers</span></a></li>
+<li><a href="#redirect-safety"><span>Redirect safety</span></a></li>
+<li><a href="#secrets-and-configuration"><span>Secrets and configuration</span></a></li>
+<li><a href="#browser-and-client-considerations"><span>Browser and client considerations</span></a></li>
+<li><a href="#known-gaps"><span>Known gaps</span></a></li>
+<li><a href="#before-real-data"><span>Before real data</span></a></li></ul></div></details></div>
+<div class="site-menu">
+<nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://github.com/jsperry0807-rgb/offense-tracker" class="tsd-nav-link">GitHub</a><a href="https://jsperry0807-rgb.github.io/offense-tracker/" class="tsd-nav-link">Live docs</a></nav>
+<nav class="tsd-navigation"><a href="../modules.html">Offense Tracker - v0.1.0</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>

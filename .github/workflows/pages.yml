@@ -1,8 +1,7 @@
-# Deploy the static documentation site in docs/ to GitHub Pages.
+# Build the TypeDoc site from JSDoc + Markdown guides and deploy docs/.
 #
 # One-time setup: repository Settings -> Pages -> Build and deployment ->
-# Source: GitHub Actions. No build framework is required; the only generated
-# artifact is the client-side search index.
+# Source: GitHub Actions.
 
 name: Deploy documentation
 
@@ -10,8 +9,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "docs/**"
-      - "scripts/build-docs-search.mjs"
+      - "guides/**"
+      - "web/src/**"
+      - "web/typedoc.json"
+      - "web/package.json"
+      - "web/package-lock.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -35,19 +37,23 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
-      - name: Build search index
-        run: node scripts/build-docs-search.mjs
+      - name: Install dependencies
+        working-directory: web
+        run: npm ci
 
-      - name: Validate documentation
-        run: node scripts/check-docs.mjs
+      - name: Build TypeDoc site
+        working-directory: web
+        run: npm run docs:build
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
 
-      - name: Upload static site
+      - name: Upload TypeDoc site
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs
