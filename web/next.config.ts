@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
   // Cache Components can be adopted route-by-route once the data layer changes again.
   cacheComponents: false,
   partialPrefetching: false,
+  experimental: {
+    // Records that this checkout was updated for a security advisory.
+    agentUpgrade: "security",
+  },
   // The MongoDB driver ships optional native bindings; keep it out of the bundle.
   serverExternalPackages: ["mongodb"],
   // Railway may build from the repository root, where the prototype's install
