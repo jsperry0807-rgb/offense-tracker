@@ -43,6 +43,7 @@
   "sortEntryPoints": false,
   "searchInComments": true,
   "searchInDocuments": true,
+  "sourceLinkTemplate": "https://github.com/jsperry0807-rgb/offense-tracker/blob/main/{path}#L{line}",
   "navigationLinks": {
     "GitHub": "https://github.com/jsperry0807-rgb/offense-tracker",
     "Live docs": "https://jsperry0807-rgb.github.io/offense-tracker/"
